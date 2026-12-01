@@ -259,7 +259,7 @@ addEventListener('keydown',e=>{if(fi<0)return;if(e.key==='ArrowRight')show((fi+1
 fetch('data.json').then(r=>r.json()).then(D=>{S=build(D);
   $('chips').innerHTML=S.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-label="${x.ml}">${i+1}</button>`).join('');
   $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){auto=false;setAuto();show(+b.dataset.i)}});
-  fit(fcv);auto=!reduce;setAuto();show(0);requestAnimationFrame(loop)})
+  const h=/^#m([1-9])$/.exec(location.hash);fit(fcv);auto=!reduce&&!h;setAuto();show(h?h[1]-1:0);if(h)$('focus').scrollIntoView({block:'start'});requestAnimationFrame(loop)})
  .catch(()=>{$('ftitle').textContent='模型數據載入失敗，請重新整理。'});
 }
 </script>
