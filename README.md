@@ -12,7 +12,7 @@ Creative and motion graphics portfolio: bilingual financial explainer films, vis
 - From Google Drive: set sharing to "Anyone with the link → Viewer" and add `{id:"<drive id>", ...}` instead of `src`.
 
 ## Interactive: nine ML models (`algorithms/`)
-- `algorithms/scenes.js` is the master copy of the scene engine (drawing, layout, labels) shared with the Alpha Trade version of the page. Edit visuals here only.
+- `algorithms/scenes.js` is the master copy of the scene engine shared with the Alpha Trade version of the page. Only the animation content is synced between the two; this site's page text, layout and home page are maintained separately and are never synced.
 - `algorithms/data.json` holds the real scikit-learn model outputs.
 - The page builds scenes with `ALGO.build(data, 'zh')` (written Chinese); the Alpha Trade page uses `'yue'`.
 - `media/algo_loop.mp4` on the home page is a screen recording and must be re-rendered when the visuals change.
