@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>9 個演算法睇懂 K 線</title>
+<title>9 個機器學習模型，睇懂一張 K 線圖</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a trading desk at night, calm and exact
    IDEA: a 3x3 wall of chart monitors; each shows a real scikit-learn model's output, read as a K-line chart
-   PICTURE: nine live canvases drawn from real model outputs; tap one for the full view, metrics and code
+   PICTURE: nine live canvases drawn from real model outputs; tap one for the full view, metrics
    COLOUR and TYPE: chart-black ground, bull green, bear red, one cool blue for the probe; Noto Sans TC
-   LAYOUT: title, 3x3 grid, closing line, training script; focus view for recording one scene at a time */
+   LAYOUT: title, 3x3 grid, closing line, focus view for recording one scene at a time */
 :root{color-scheme:dark;--bg:#07090c;--panel:#0d1117;--line:#1c242e;--ink:#e8edf2;--dim:#8a96a3;--bull:#2bd98a;--bear:#ff5d6c;--probe:#6cc4ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang HK",system-ui,sans-serif;overflow-x:clip}
@@ -55,17 +55,25 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <body>
 <div class="wrap">
   <p class="brand"><a href="../" style="color:inherit;text-decoration:none">← Alex Wong · Portfolio</a> · Alpha Trade</p>
-  <h1>9 個演算法，睇懂一張 K 線圖</h1>
-  <p class="sub">每一格都係 scikit-learn 真係訓練出嚟嘅模型輸出：分界線、機率色塊、支持向量、分群中心，全部由模型計，唔係手畫。撳任何一格放大睇數據同程式碼。</p>
+  <h1>9 個機器學習模型，睇懂一張 K 線圖</h1>
+  <p class="sub">機器學習，就係俾電腦睇大量數據，自己搵出規律，而唔係人手逐條寫規則。我用咗 9 個常見模型，每個各自睇市場嘅一個面向：方向、趨勢結構、買賣力量、關鍵價位、多時間框架、修正、支持區、參與者分類同過度擬合。每一格都係模型真係訓練出嚟嘅結果：分界線、機率色塊、支持向量、分群中心，全部由模型計，唔係手畫。撳任何一格放大睇數據。</p>
   <div class="tools"><button class="btn" id="tour">▶ 逐格播放</button></div>
   <div class="grid" id="grid"></div>
+  
+  <h2 style="font-size:20px;margin:28px 0 10px">9 個模型係咩嚟？</h2>
+  <ol class="mlist" style="padding-left:20px;display:grid;gap:10px;color:#c9d2db;font-size:16px;line-height:1.55">
+    <li><b>線性回歸</b>：用一條直線貼住價格，睇方向同斜率，係最基本嘅預測模型。</li>
+    <li><b>邏輯回歸</b>：計一個位置屬於買方定賣方嘅機率，畫出升勢同跌勢之間嘅分界線。</li>
+    <li><b>K 近鄰（KNN）</b>：睇附近最相似嘅 7 筆成交，用多數決定呢個價位係買多定賣多。</li>
+    <li><b>決策樹</b>：用一連串「係／唔係」切開市場，自動搵出最關鍵嘅價位同時間。</li>
+    <li><b>隨機森林</b>：好多棵決策樹各自睇日線、1 小時、5 分鐘，再投票，大部分都同意先算數。</li>
+    <li><b>梯度提升</b>：一棵樹接一棵樹，專門修正前面做錯嘅位，越改越貼近真實價格。</li>
+    <li><b>支援向量機（SVM）</b>：搵出分開兩邊最闊嘅緩衝區，即係支持區。</li>
+    <li><b>K-Means 分群</b>：唔使預先分類，模型自己將參與者分成短線、波段、長線三堆。</li>
+    <li><b>神經網絡</b>：多層網絡，擅長學複雜形狀，但數據少嗰陣好易背熟晒，即係過度擬合。</li>
+  </ol>
   <p class="close">市場上有三類人各自有個價。<span>你要做嘅，係等價格去到你嗰個區先出手。</span></p>
   <p class="note">模型以 scikit-learn 1.9 訓練；價格同成交全部係模擬數據，只作概念示意，唔構成投資建議。</p>
-  <details>
-    <summary>睇完整訓練程式碼（Python）</summary>
-    <div class="row"><small class="note" style="margin:0">一個檔案訓練晒 9 個模型，輸出 data.json 俾動畫用。</small><button class="btn" id="copy">複製</button></div>
-    <pre id="script">載入中…</pre>
-  </details>
 </div>
 
 <div id="focus" role="dialog" aria-modal="true" aria-labelledby="ftitle">
@@ -80,7 +88,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button class="btn" id="fnext">下一個 ›</button>
       <button class="btn" id="fauto">▶ 自動</button>
     </div>
-    <div class="fcode"><small>模型核心程式碼</small><pre id="fcode"></pre></div>
   </div>
 </div>
 
@@ -118,7 +125,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 01 */{const L=D.linear,n=L.y.length;S.push({ml:'線性回歸',name:'方向',desc:'價格由 A 走去 B。條回歸線話你知市場行緊邊個方向、斜得有幾勁。',
  met:`R² ${L.r2} · 平均每支 K 線 +${L.slope} 點 · ${L.p0} → ${L.p1}`,
- code:`lin = LinearRegression().fit(t, price)\nlin.coef_      # 斜率 = 方向同力度\nlin.score(t, price)  # R²`,
  draw(c,w,h,p,m){const px=L.y.map((y,i)=>[m.X(i/(n-1)),m.Y(y)]),out=partial(px,seg(p,0,.42));
   line(c,out,BULL,1.6*m.s,[],.85);out.forEach(([x,y])=>dot(c,x,y,2*m.s,BULL));
   const k=ease(seg(p,.42,.66));if(k>0)line(c,[[m.X(0),m.Y(L.b)],[m.X(k),m.Y(L.b+L.a*k)]],INK,2.6*m.s);
@@ -130,7 +136,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
  const pv=[[.03,-.02],[.15,.16,'H'],[.27,.03,'L'],[.42,.2,'HH'],[.53,.04,'HL'],[.69,.22,'HH'],[.79,.05,'HL'],[.87,.12,'LH',1],[.97,-.16,'LL',1]];
  S.push({ml:'邏輯回歸',name:'趨勢結構',desc:'模型用 180 個價位學出升勢嘅分界線。HH、HL 企喺線上面就係升勢；一跌穿、出現 LH 同 LL，結構就轉咗。',
  met:`分類準確率 ${pct(G.acc)} · 分界線係模型學出嚟嘅`,
- code:`logi = LogisticRegression(C=50).fit(X, y)\n# X = [時間, 價格]，y = 1 買方區 / 0 賣方區\nlogi.predict_proba(grid)  # 每個位置嘅機率`,
  draw(c,w,h,p,m){const fp=seg(p,0,.15)*(1-.75*seg(p,.42,.5));G.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),2*m.s,q[2]?BULL:BEAR,fp*.8*clamp(seg(p,0,.15)*2-i/360)));
   const H=seg(p,.18,.36);heat(c,m,G.heat,H*.9,0);if(H>0){const k=ease(H);line(c,[[m.X(0),m.Y(bnd(0))],[m.X(k),m.Y(bnd(k))]],INK,1.6*m.s,[6,5])}
   const px=pv.map(v=>[m.X(v[0]),m.Y(bnd(v[0])+v[1])]),k=seg(p,.42,.84),q=k*(pv.length-1);if(k<=0)return;const out=partial(px,k);
@@ -140,7 +145,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 03 */{const K=D.knn,N=K.probe.length;S.push({ml:'K 近鄰（KNN）',name:'吸籌',desc:'買賣雙方嘅成交混埋一齊。個波每去到一個價，模型就搵最近嗰 7 筆成交，睇買多定賣多：雙方都喺度試緊，邊度先係合理價。',
  met:`k = 7 · 90 筆模擬成交 · 連線係模型真係搵到嘅 7 個鄰居`,
- code:`knn = KNeighborsClassifier(n_neighbors=7).fit(X, buy)\ndist, idx = knn.kneighbors(probe)  # 搵最近 7 筆\nknn.predict_proba(probe)           # 買方比例`,
  draw(c,w,h,p,m){line(c,[[m.X(0),m.Y(.2)],[m.X(1),m.Y(.2)],[m.X(1),m.Y(.8)],[m.X(0),m.Y(.8)],[m.X(0),m.Y(.2)]],DIM,1,[3,5]);
   txt(c,'吸籌區',m.X(0),m.Y(.8)-m.fs*.8,DIM,m.fs*.9);heat(c,m,K.heat,seg(p,.78,.88)*.8,0);
   const A=seg(p,0,.12);K.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),2.3*m.s,q[2]?BULL:BEAR,clamp(A*1.6-i/150)*.85));
@@ -154,7 +158,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 04 */{const T=D.tree,lv=T.splits[0].t,vx=T.splits[1].t;S.push({ml:'決策樹',name:'關鍵水平',desc:'決策樹第一刀自己揀咗一個價位切開市場：升穿做多，跌穿做空。第二刀切時間：未到確認位之前，上落冇規律，你要做嘅就係等。',
  met:`第一刀：價格 ${lv} · 第二刀：時間 ${vx} · 深度 3 準確率 ${pct(T.depths[2].acc)}`,
- code:`tree = DecisionTreeClassifier(max_depth=3).fit(X, y)\ntree.tree_.threshold  # 每一刀切喺邊\n# 第一刀 = 關鍵水平，第二刀 = 等確認`,
  draw(c,w,h,p,m){const A=seg(p,0,.12);
   const d=p<.42?0:p<.66?1:2,H=T.depths[d].heat,ha=seg(p,.14,.24);heat(c,m,H,ha*.95,1);
   T.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),1.9*m.s,q[2]?BULL:BEAR,clamp(A*1.6-i/300)*(.85-.45*ha)));
@@ -165,7 +168,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 05 */{const F=D.forest,n=F.seq.length,rows=[{n:'日線',sl:.15},{n:'1 小時',sl:.05}];S.push({ml:'隨機森林',name:'多時間框架',desc:'15 棵決策樹各自睇日線、1 小時、5 分鐘嘅走勢再投票。只有大部分樹都指向同一方向，先至入市。',
  met:`15 棵樹 · 三個時間框架嘅重要性：日線 ${pct(F.imp[0])}、1 小時 ${pct(F.imp[1])}、5 分鐘 ${pct(F.imp[2])}`,
- code:`rf = RandomForestClassifier(n_estimators=15, max_depth=4).fit(F, y)\n# F = [日線斜率, 1 小時斜率, 5 分鐘斜率]\nvotes = [t.predict(now) for t in rf.estimators_]`,
  draw(c,w,h,p,m){const k=Math.round(seg(p,.12,.78)*(n-1)),st=F.seq[k],up=st.votes.reduce((a,b)=>a+b,0);const ys=[.88,.64,.4];
   const sl=[...rows.map(r=>r.sl),st.m5];
   ['日線','1 小時','5 分鐘'].forEach((nm,r)=>{const A=seg(p,r*.04,.08+r*.04);txt(c,nm,m.X(0),m.Y(ys[r]),INK,m.fs*.85,'left',700,A);
@@ -177,7 +179,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 06 */{const B=D.boost,n=B.y.length,ns=B.stages.length;S.push({ml:'梯度提升',name:'修正',desc:'每加一棵樹，都係專門去修正之前啲樹做錯嘅位。好似價格升過龍會回、跌過頭會彈，一路修正，越嚟越貼近真實價格。',
  met:`150 棵樹 · 誤差由 ${pct(B.stages[0].err)} 跌到 ${pct(B.stages[ns-1].err)}`,
- code:`gb = GradientBoostingRegressor(n_estimators=150,\n        learning_rate=0.1, max_depth=2).fit(t, price)\nfor pred in gb.staged_predict(t):  # 每加一棵樹嘅預測\n    ...`,
  draw(c,w,h,p,m){const s=ease(seg(p,.08,.82))*(ns-1),i0=Math.floor(s),i1=Math.min(ns-1,i0+1),f=s-i0,A=B.stages[i0],Bn=B.stages[i1];
   const mod=i=>A.y[i]+(Bn.y[i]-A.y[i])*f,err=A.err+(Bn.err-A.err)*f;
   B.y.forEach((y,i)=>{const x=m.X(i/(n-1));line(c,[[x,m.Y(y)],[x,m.Y(mod(i))]],BEAR,1.2*m.s,[],.55);dot(c,x,m.Y(y),2*m.s,INK,.8)});
@@ -186,7 +187,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 07 */{const V=D.svm,cs=V.candles,ln=d=>x=>-(V.w[0]*x+V.b-d)/V.w[1];S.push({ml:'支援向量機（SVM）',name:'支持區',desc:'SVM 喺收市價同下影線之間，搵出最闊嘅緩衝區，呢個就係支持區。決定呢個區喺邊嘅，只係貼住邊界嗰幾點，即係「支持向量」。',
  met:`支持向量：${V.sv.length} 個 · 其餘 ${V.X.length-V.sv.length} 點移走都唔影響個區`,
- code:`svm = SVC(kernel="linear", C=1000).fit(X, y)\n# X = 實體底部 + 下影線低點\nsvm.support_vectors_  # 決定支持區嘅幾點`,
  draw(c,w,h,p,m){const Z=seg(p,.5,.62),c0=ln(0),up=ln(1),dn=ln(-1);
   if(Z>0){c.globalAlpha=.14*Z;c.fillStyle=BULL;c.beginPath();c.moveTo(m.X(0),m.Y(up(0)));c.lineTo(m.X(1),m.Y(up(1)));c.lineTo(m.X(1),m.Y(dn(1)));c.lineTo(m.X(0),m.Y(dn(0)));c.fill();c.globalAlpha=1;
    line(c,[[m.X(0),m.Y(c0(0))],[m.X(1),m.Y(c0(1))]],BULL,1.6*m.s,[],Z);[up,dn].forEach(f=>line(c,[[m.X(0),m.Y(f(0))],[m.X(1),m.Y(f(1))]],BULL,1,[4,4],Z));
@@ -197,7 +197,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 08 */{const K=D.kmeans,hs=K.hist,COL=['#59c3ff','#ffc857','#c6a4ff'];S.push({ml:'K-Means 分群',name:'三類參與者',desc:'按持倉時間同心目中嘅價，K-Means 自己將參與者分成三堆：短線、波段、長線。每類人都有自己嘅合理價，三個價唔再一致嗰陣，價格就會大幅郁動。',
  met:`${hs.length-1} 輪迭代收斂 · 中心點位置全部由模型計`,
- code:`km = KMeans(n_clusters=3).fit(P)\n# P = [持倉時間, 心目中價格]\nkm.cluster_centers_  # 三類人嘅合理價`,
  draw(c,w,h,p,m){const st=seg(p,.12,.62)*(hs.length-1),i0=Math.floor(st),f=ease(st-i0),i1=Math.min(hs.length-1,i0+1);
   const cur=hs[i0].map((a,j)=>[a[0]+(hs[i1][j][0]-a[0])*f,a[1]+(hs[i1][j][1]-a[1])*f]),lab=p<.12?null:K.labels[Math.min(K.labels.length-1,i0)];
   txt(c,'持倉時間：長 ← → 短',m.X(.5),m.Y(-.06),DIM,m.fs*.8,'center',700,seg(p,0,.1));
@@ -210,7 +209,6 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 09 */{const N=D.mlp,sn=N.snaps;S.push({ml:'神經網絡',name:'過度擬合',desc:'一個 128×128 嘅神經網絡，只用 50 個點訓練。訓練越耐，界線彎到貼晒每一點，回測升到 100%；但用 400 個新數據去試，準確率反而跌返落嚟。指標加得越多，越容易中呢個伏。',
  met:`回測最高 ${pct(Math.max(...sn.map(s=>s.tr)))} · 實戰最高 ${pct(Math.max(...sn.map(s=>s.te)))}，最後跌到 ${pct(sn[sn.length-1].te)}`,
- code:`mlp = MLPClassifier(hidden_layer_sizes=(128, 128), alpha=0)\nfor epoch in range(1500):\n    mlp.partial_fit(X_train, y_train)\nmlp.score(X_train, y_train), mlp.score(X_test, y_test)`,
  draw(c,w,h,p,m){const k=Math.min(sn.length-1,Math.floor(seg(p,.05,.8)*sn.length)),s=sn[k];
   heat(c,m,s.heat,seg(p,0,.08),1);N.pts.forEach(q=>dot(c,m.X(q[0]),m.Y(q[1]),2.8*m.s,q[2]?BULL:BEAR,.95));
   txt(c,`第 ${s.ep} 輪`,m.X(0),m.Y(-.04),DIM,m.fs*.85,'left',700);
@@ -227,7 +225,7 @@ const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));ro.observe(fcv);
 let S=[],cvs=[],t0=performance.now(),fi=-1,ft0=0,auto=false,lastBtn=null;
 const paint=(cv,i,p)=>{if(!cv._ctx||!cv._w)return;const c=cv._ctx,w=cv._w,h=cv._h,m=M(w,h);c.setTransform(cv._d,0,0,cv._d,0,0);bgGrid(c,w,h,m);
   try{S[i].draw(c,w,h,p,m)}catch(e){console.error(e)}const f=seg(p,.95,1);if(f>0){c.globalAlpha=f;c.fillStyle=BG;c.fillRect(0,0,w,h);c.globalAlpha=1}};
-const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met;$('fcode').textContent=s.code};
+const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met};
 const loop=now=>{const p=reduce?.9:((now-t0)/1000/P)%1;cvs.forEach(cv=>paint(cv,cv._i,p));
   if(fi>=0){const fp=reduce?.9:((now-ft0)/1000/P)%1;paint(fcv,fi,fp);if(auto&&!reduce&&(now-ft0)/1000>=P)show((fi+1)%S.length)}
   requestAnimationFrame(loop)};
@@ -241,8 +239,6 @@ $('fprev').addEventListener('click',()=>show((fi+S.length-1)%S.length));
 $('fnext').addEventListener('click',()=>show((fi+1)%S.length));
 $('fauto').addEventListener('click',()=>{auto=!auto;setAuto();ft0=performance.now()});
 addEventListener('keydown',e=>{if(fi<0)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show((fi+1)%S.length);if(e.key==='ArrowLeft')show((fi+S.length-1)%S.length)});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('script').textContent);$('copy').textContent='已複製'}catch(e){$('copy').textContent='請手動選取'}});
-fetch('train_models.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>$('script').textContent=t).catch(()=>$('script').textContent='程式碼載入失敗。');
 fetch('data.json').then(r=>r.json()).then(D=>{S=build(D);
   grid.innerHTML=S.map((s,i)=>`<button class="card" data-i="${i}" aria-label="${s.ml}：${s.name}"><div class="fig"><canvas></canvas></div><div class="cap"><small>${String(i+1).padStart(2,'0')} · ${s.ml}</small><b>${s.name}</b></div></button>`).join('');
   grid.querySelectorAll('canvas').forEach((cv,i)=>{cv._i=i;cvs.push(cv);ro.observe(cv)});t0=performance.now();requestAnimationFrame(loop)})
