@@ -89,13 +89,7 @@ h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
 .lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .labimg{display:block;border-radius:8px;overflow:hidden;background:#090c10;box-shadow:0 24px 48px -20px rgba(11,13,12,.4)}
 .labimg img,.labimg video{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
-.lchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.lchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid rgba(127,127,127,.28);border-radius:8px;font-size:14px;font-weight:700;color:inherit;text-decoration:none;opacity:.6;transition:opacity .25s,border-color .25s,background .25s}
-.lchip span{font-size:11px;font-variant-numeric:tabular-nums;opacity:.7}
-.lchip.on{opacity:1;border-color:#2bd98a;background:rgba(43,217,138,.1)}
-.lchip:hover,.lchip:focus-visible{opacity:1}
-.lchip{white-space:nowrap}
-@media(max-width:520px){.lchip{font-size:13px;padding:0 8px;gap:0}.lchip span{display:none}}
+
 /* more films: squeeze row */
 .squeeze{display:flex;gap:6px;height:340px}
 .tile{position:relative;flex:1 1 0;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--term);cursor:pointer;color:#eafff0;text-align:left;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
@@ -174,7 +168,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <nav class="top">
   <b>Alex Wong</b>
   <div class="links">
-    <a href="#work">Work</a><a href="#lab">Interactive</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
+    <a href="#work">Work</a><a href="#lab">Algorithms</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
   </div>
 </nav>
 
@@ -255,15 +249,14 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <section class="band" id="lab">
   <div class="wrap lab">
     <div class="labv">
-      <a class="labimg" href="algorithms/" aria-label="Open the interactive: nine machine-learning models applied to candlestick charts"><video id="algoVid" src="media/algo_loop.mp4" poster="media/algo_poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video></a>
-      <div class="lchips" id="lchips"><a class="lchip" href="algorithms/#m1" title="Direction"><span>01</span>方向</a><a class="lchip" href="algorithms/#m2" title="Trend structure"><span>02</span>趨勢結構</a><a class="lchip" href="algorithms/#m3" title="Accumulation"><span>03</span>吸籌</a><a class="lchip" href="algorithms/#m4" title="Key level"><span>04</span>關鍵水平</a><a class="lchip" href="algorithms/#m5" title="Multi-timeframe"><span>05</span>多時間框架</a><a class="lchip" href="algorithms/#m6" title="Correction"><span>06</span>修正</a><a class="lchip" href="algorithms/#m7" title="Support zone"><span>07</span>支持區</a><a class="lchip" href="algorithms/#m8" title="Participants"><span>08</span>三類參與者</a><a class="lchip" href="algorithms/#m9" title="Overfitting"><span>09</span>過度擬合</a></div>
+      <a class="labimg" href="algorithms/" aria-label="Open Algorithms: nine machine-learning models applied to candlestick charts"><video id="algoVid" src="media/algo_loop.mp4" poster="media/algo_poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video></a>
     </div>
     <div>
-      <p class="kick">Interactive · data visualisation</p>
+      <p class="kick">Algorithms · data visualisation</p>
       <h2>Machine Learning for Candlestick Structure Analysis</h2>
       <p class="lead" style="margin-bottom:18px">Machine learning means letting a computer find patterns in data instead of hand-writing rules. I used nine standard models, each trained with scikit-learn and each answering one question about price: linear regression for direction, logistic regression for trend structure, KNN for accumulation, K-Means for three groups of participants, and a neural network as a warning about overfitting.</p>
-      <ul class="rules" style="margin-bottom:24px"><li>Every boundary, probability field and cluster centre is computed by a real model, not drawn by hand.</li><li>Each model is shown in turn with what it learns and the numbers behind it; tap a tag to jump straight to that model.</li><li>Price data is simulated, for concept illustration only.</li></ul>
-      <div class="btns"><a class="btn" href="algorithms/">Open the interactive</a></div>
+      <ul class="rules" style="margin-bottom:24px"><li>Every boundary, probability field and cluster centre is computed by a real model, not drawn by hand.</li><li>Each model is shown in turn with what it learns and the numbers behind it.</li><li>Price data is simulated, for concept illustration only.</li></ul>
+      <div class="btns"><a class="btn" href="algorithms/">Explore the algorithms</a></div>
     </div>
   </div>
 </section>
@@ -466,13 +459,8 @@ dlg.addEventListener("close",()=>{scr.innerHTML=""});
 </script>
 
 <script>
-(()=>{const v=document.getElementById('algoVid');if(!v)return;const cs=[...document.querySelectorAll('.lchip')],PER=3.5;
-const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const set=i=>cs.forEach((c,j)=>c.classList.toggle('on',j===i));
-if(rm){set(-1);return}
-const tick=()=>{if(!v.paused)set(Math.min(8,Math.floor(v.currentTime/PER)));requestAnimationFrame(tick)};
-new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v);
-requestAnimationFrame(tick)})();
+(()=>{const v=document.getElementById('algoVid');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v)})();
 </script>
 </body>
 </html>
