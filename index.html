@@ -86,6 +86,9 @@ h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
 .facts-d{margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
 .facts-d summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .facts-d td{vertical-align:top;padding-right:16px}
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.labimg{display:block;border-radius:8px;overflow:hidden;background:#090c10;box-shadow:0 24px 48px -20px rgba(11,13,12,.4)}
+.labimg img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
 /* more films: squeeze row */
 .squeeze{display:flex;gap:6px;height:340px}
 .tile{position:relative;flex:1 1 0;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--term);cursor:pointer;color:#eafff0;text-align:left;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
@@ -139,7 +142,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
 @media(max-width:900px){
  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
- .case,.about,.pack,.feat{grid-template-columns:minmax(0,1fr)}
+ .case,.about,.pack,.feat,.lab{grid-template-columns:minmax(0,1fr)}
  .case button.poster{aspect-ratio:16/10}
  .sys{grid-template-columns:minmax(0,1fr)}
  .flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
@@ -164,7 +167,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <nav class="top">
   <b>Alex Wong</b>
   <div class="links">
-    <a href="#work">Work</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
+    <a href="#work">Work</a><a href="#lab">Interactive</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
   </div>
 </nav>
 
@@ -239,6 +242,19 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
     <h2>Short explainers, 9:16</h2>
     <p class="lead">Same system, different subjects: hover or tap a panel to play.</p>
     <div class="squeeze" id="more"></div>
+  </div>
+</section>
+
+<section class="band" id="lab">
+  <div class="wrap lab">
+    <a class="labimg" href="algorithms/" aria-label="Open the interactive: 9 algorithms read a candlestick chart"><img src="media/algo_preview.jpg" alt="Three by three grid of animated machine-learning charts drawn over price data"></a>
+    <div>
+      <p class="kick">Interactive · data visualisation</p>
+      <h2>9 algorithms read a candlestick chart</h2>
+      <p class="lead" style="margin-bottom:18px">Nine machine-learning models, each trained with scikit-learn, used as pictures of how price behaves: linear regression for direction, logistic regression for trend structure, KNN for accumulation, K-Means for three groups of participants, and a neural network as a warning about overfitting.</p>
+      <ul class="rules" style="margin-bottom:24px"><li>Every boundary, probability field and cluster centre is computed by a real model, not drawn by hand.</li><li>Tap any panel to enlarge it with its numbers and core code; "play" mode steps through all nine for screen recording.</li><li>Price data is simulated, for concept illustration only.</li></ul>
+      <div class="btns"><a class="btn" href="algorithms/">Open the interactive</a><a class="btn ghost" href="algorithms/train_models.txt">Training code</a></div>
+    </div>
   </div>
 </section>
 
@@ -345,7 +361,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
       <p class="kick" style="margin-top:28px">Languages</p>
       <p style="margin:0">English · Cantonese · Mandarin</p>
       <p class="kick" style="margin-top:28px">Contact</p>
-      <p style="margin:0"><a href="mailto:billwong390@gmail.com">billwong390@gmail.com</a><br><span style="color:var(--soft);font-size:14px">billwong390@gmail.com</span></p>
+      <p style="margin:0"><a href="mailto:info.alexwong@gmail.com">info.alexwong@gmail.com</a></p>
     </div>
   </div>
 </section>
