@@ -1,15 +1,15 @@
-# Financial Animation Website
+# Alex Wong · Motion Portfolio
 
-Motion graphics portfolio of Bill Wong — bilingual financial explainer films, visual system and production process.
+Creative and motion graphics portfolio: bilingual financial explainer films, visual system and production process.
 
 ## Structure
 - `index.html` — the whole site (one file, no build step).
-- Video list lives in the `V` array (`F`) inside `index.html`. Each entry points to a Google Drive file id; the player embeds Drive's preview.
+- `media/` — self-hosted films (T+1 settlement, 16:9 and 9:16), poster and style frames.
+- Older channel films stream from Google Drive (entries in `F` with an `id`).
 
-## Add a video
-1. Upload the video to Google Drive and set sharing to **Anyone with the link → Viewer**.
-2. Copy the file id from the link (`https://drive.google.com/file/d/<ID>/view`).
-3. Add an entry to `F` in `index.html`: `{id:"<ID>",t:"中文標題",en:"English title",c:"dom|structure|concept|channel",f:"9:16",d:"Short",m:"candle",s:"一句簡介"}`.
+## Add a film
+- Self-hosted (recommended for key work): put the .mp4 (H.264, under ~25 MB) in `media/` and add `{src:"media/name.mp4", t:"Title", z:"中文", f:"16:9", s:"One-line description"}` to `F`.
+- From Google Drive: set sharing to "Anyone with the link → Viewer" and add `{id:"<drive id>", ...}` instead of `src`.
 
 ## Hosting
-GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
+GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.

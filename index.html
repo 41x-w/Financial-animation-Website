@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bill Wong · Motion Portfolio</title>
+<title>Alex Wong · Motion Portfolio</title>
 <meta name="description" content="Creative and motion graphics portfolio — financial explainer films, visual systems and production process.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap">
@@ -50,7 +50,7 @@ h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
 .reel svg{position:absolute;inset:0;width:100%;height:100%}
 .reel .play{position:absolute;left:24px;bottom:22px;display:flex;align-items:center;gap:12px;font:600 15px/1.2 Inter,sans-serif}
 .reel .play i{width:52px;height:52px;border-radius:50%;background:var(--mint);display:grid;place-items:center}
-.reel .play i::before{content:"";border-left:16px solid #0b0d0c;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.reel .play i::before{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
 .hr .note{position:absolute;right:max(3vw,16px);bottom:16px;font-size:13px;color:#24302a}
 /* case studies */
 .case{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);padding:40px 0;border-top:1px solid var(--line);align-items:start}
@@ -68,6 +68,24 @@ h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
 .chips span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--soft)}
 .eps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .eps button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 14px/1 Inter,"Noto Sans TC",sans-serif;cursor:pointer}
+/* featured */
+.feat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.vwrap{background:#14171c;border-radius:8px;overflow:hidden;aspect-ratio:16/9;display:flex;justify-content:center}
+.vwrap.v{aspect-ratio:auto;height:min(78svh,760px)}
+.vwrap video{width:100%;height:100%;display:block;object-fit:contain;background:#14171c}
+.seg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.seg button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fdl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px 18px;margin:0}
+.fdl dt{font-weight:600;font-size:15px}.fdl dd{margin:0;color:var(--soft)}
+.frames{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.frames figure{flex:0 0 min(80%,520px);margin:0;scroll-snap-align:start}
+.frames img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.frames figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.fbtns{display:flex;gap:8px;margin-top:8px}.fbtns .btn{width:48px;padding:0;justify-content:center}
+.facts-d{margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+.facts-d summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.facts-d td{vertical-align:top;padding-right:16px}
 /* more films: squeeze row */
 .squeeze{display:flex;gap:6px;height:340px}
 .tile{position:relative;flex:1 1 0;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--term);cursor:pointer;color:#eafff0;text-align:left;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
@@ -121,7 +139,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
 @media(max-width:900px){
  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
- .case,.about,.pack{grid-template-columns:minmax(0,1fr)}
+ .case,.about,.pack,.feat{grid-template-columns:minmax(0,1fr)}
  .case button.poster{aspect-ratio:16/10}
  .sys{grid-template-columns:minmax(0,1fr)}
  .flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
@@ -135,13 +153,16 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
  .case dl{grid-template-columns:minmax(0,1fr);gap:2px}.case dd{margin-bottom:10px}
  .pl,.pl.v{grid-template-columns:minmax(0,1fr)}.pl.v .screen{width:min(100%,40svh);margin:0 auto}
  .ch{grid-template-columns:minmax(0,1fr)}
+ .reel .play{left:14px;bottom:12px;font-size:13px}.reel .play i{width:40px;height:40px}
+ .fdl{grid-template-columns:minmax(0,1fr);gap:2px}.fdl dd{margin-bottom:12px}
 }
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:2px 0}.stack td+td{color:var(--soft);font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <nav class="top">
-  <b>Bill Wong</b>
+  <b>Alex Wong</b>
   <div class="links">
     <a href="#work">Work</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
   </div>
@@ -153,29 +174,60 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
     <h1>Complex market ideas, made clear in motion.</h1>
     <p>I design and animate financial explainer films — from brief and storyboard to a delivery pack ready for every channel. 十年拍攝經驗，近年專注財經動態圖像。</p>
     <div class="btns">
-      <button class="btn" data-v="intro">Watch showreel</button>
+      <button class="btn" data-v="t1">Watch latest film</button>
       <a class="btn ghost" href="#work">Selected work</a>
     </div>
     <div class="facts">
       <div><b>10 yrs</b><span>film &amp; photography</span></div>
-      <div><b>10</b><span>films, one visual system</span></div>
+      <div><b>11</b><span>films, two visual systems</span></div>
       <div><b>EN · 粵 · 中</b><span>bilingual subtitles</span></div>
     </div>
   </div>
   <div class="hr">
-    <button class="reel" data-v="intro" aria-label="Play showreel">
-      <svg id="heroSvg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <span class="play"><i></i>Showreel · 60s · 16:9</span>
+    <button class="reel" data-v="t1" aria-label="Play the T+1 settlement film">
+      <img src="media/t1_poster.jpg" alt="Frame from the T+1 settlement film: Monday, Tuesday and Wednesday cards with Wednesday marked settled" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+      <span class="play" style="color:#14171c"><i style="background:#14171c"></i>Latest: Hong Kong's move to T+1 · 74s</span>
     </button>
-    <span class="note">Self-initiated channel work, 2026</span>
+    <span class="note">Concept piece based on public HKEX documents, Oct 2026</span>
   </div>
 </header>
 
 <main>
-<section class="band" id="work">
+<section class="band" id="featured">
+  <div class="wrap">
+    <p class="kick">Featured work · concept piece</p>
+    <h2>Hong Kong's move to T+1 settlement</h2>
+    <p class="lead">A 74-second explainer built from HKEX's 83-page Consultation Conclusions (October 2026), delivered in 16:9 and 9:16. Every number on screen is traced to a page in the source document.</p>
+    <div class="feat">
+      <div>
+        <div class="vwrap" id="fv"><video id="fvid" controls playsinline preload="metadata" poster="media/t1_poster.jpg" src="media/t1_16x9.mp4"></video></div>
+        <div class="seg" role="group" aria-label="Aspect ratio"><button aria-pressed="true" data-r="16x9">16:9 · YouTube / web</button><button aria-pressed="false" data-r="9x16">9:16 · Reels / Shorts</button></div>
+      </div>
+      <dl class="fdl">
+        <dt>Brief</dt><dd>Explain a market-wide change — settlement moving from T+2 to T+1 — to investors in about a minute, without losing accuracy.</dd>
+        <dt>Idea</dt><dd>Start from one trade on a Monday, then shorten the timeline. The document's three-layer plan becomes three slabs; its roadmap becomes five chevrons.</dd>
+        <dt>Craft</dt><dd>Clean corporate system: warm white, ink and one accent, Inter and Noto Sans CJK, 8px spacing grid, one highlight per frame, sound on every effect.</dd>
+        <dt>Accuracy</dt><dd>Fact sheet with page references; footnotes on every scene; timeline marked "indicative"; opening ID card and closing important-information card in English and Chinese.</dd>
+        <dt>Delivered</dt><dd>16:9 and 9:16 masters, with and without subtitles; bilingual, English and Chinese .srt; timed voice-over script; editable source.</dd>
+      </dl>
+    </div>
+    <p class="kick" style="margin-top:40px">Style frames</p>
+    <div class="frames scroll" id="frames"></div>
+    <div class="fbtns"><button class="btn ghost" id="fprev" aria-label="Previous frame">←</button><button class="btn ghost" id="fnext" aria-label="Next frame">→</button></div>
+    <details class="facts-d">
+      <summary>Fact check: every on-screen fact and its source</summary>
+      <table class="stack">
+        <thead><tr><th>On screen</th><th>Source</th></tr></thead>
+        <tbody id="factrows"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="work" style="padding-top:0">
   <div class="wrap">
     <p class="kick">Selected work</p>
-    <h2>Three briefs, from concept to delivery</h2>
+    <h2>More briefs, from concept to delivery</h2>
     <p class="lead">Each film starts from one question an investor might ask, and ends as a set of assets for social, web and long-form. Data on screen is illustrative and for education only.</p>
     <div id="cases"></div>
   </div>
@@ -299,7 +351,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 </section>
 </main>
 
-<footer>© 2026 Bill Wong. Films are self-initiated work; all market data is illustrative and for education only, not investment advice.</footer>
+<footer>© 2026 Alex Wong. Films are self-initiated work; all market data is illustrative and for education only, not investment advice.</footer>
 
 <dialog id="dlg" aria-label="Video player">
   <div class="pl" id="pl">
@@ -317,6 +369,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <script>
 {
 const F={
+ t1:{src:"media/t1_16x9.mp4",srcV:"media/t1_9x16.mp4",t:"Hong Kong's move to T+1 settlement",z:"香港轉用 T+1 交收",f:"16:9",s:"Concept explainer based on HKEX's Consultation Conclusions, October 2026. Not produced by or affiliated with HKEX."},
  intro:{id:"13Iwr9OO1_G1McX_5wq2BvC1QoQrZKG4r",t:"Channel showreel",z:"頻道開場",f:"16:9",s:"A 60-second brand film for a finance channel: physics, algorithms, psychology, then trading."},
  ep1:{id:"1pdXIuTkhE-1cHsplowvUAdfT_4Ifxndy",t:"EP01 · Testing the book",z:"試盤",f:"9:16",s:"How a large player sends small orders to read the other side."},
  ep2:{id:"1rkhZQuR2SUJUGluI0bLfDsJBh2vykJd6",t:"EP02 · Probe lines",z:"試盤線",f:"9:16",s:"What those probes leave behind on a candlestick chart."},
@@ -356,25 +409,29 @@ document.getElementById("cases").innerHTML=CASES.map((c,i)=>`<article class="cas
  <div class="chips">${c.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div></div></article>`).join("");
 const MM={poc:"profile",cmp:"curve",tf:"tf",tf2:"tf",div:"div"};
 document.getElementById("more").innerHTML=MORE.map((k,i)=>`<button class="tile" data-v="${k}" aria-label="Play ${esc(F[k].t)}">${art(MM[k],i+9)}<span class="m"><h3>${esc(F[k].z)}</h3><small>${esc(F[k].t)}</small></span></button>`).join("");
-// hero: an order book that builds itself
-const hs=document.getElementById("heroSvg");
-{seed=42;let o=`<defs><pattern id="hg" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#39ff6a" stroke-opacity=".07" stroke-width=".3"/></pattern></defs><rect width="160" height="90" fill="url(#hg)"/>`;
- for(let i=0;i<12;i++){const s=i<6,w=8+r()*40,y=12+i*5.4;o+=`<rect class="hb" x="${s?96:96-w}" y="${y}" width="${w}" height="3.8" fill="${s?"#ff4d5e":"#39ff6a"}" opacity=".7" style="transform-origin:96px ${y}px;animation:grow .6s ${i*.08}s cubic-bezier(.2,.8,.2,1) both"/><text x="${s?92:100}" y="${y+3.2}" font-size="3" fill="#a7c9b4" text-anchor="${s?"end":"start"}" font-family="Inter">${(24180+(6-i)*5).toLocaleString()}</text>`}
- let y=60,d="M8 60";for(let x=8;x<=60;x+=2){y+=(r()-.48)*3.4;d+=` L${x} ${y.toFixed(1)}`}
- o+=`<path d="${d}" fill="none" stroke="#39ff6a" stroke-width=".8" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s .4s ease-out forwards"/><line x1="8" x2="150" y1="44.6" y2="44.6" stroke="#ffd24d" stroke-width=".3" stroke-dasharray="1.5 1.5"/>`;
- o+=`<text x="8" y="16" font-size="6" font-weight="700" fill="#eafff0" font-family="Space Grotesk">Depth of market</text><text x="8" y="22" font-size="3.4" fill="#a7c9b4" font-family="Noto Sans TC">盤口 · 買賣盤點樣排隊</text>`;
- hs.innerHTML=`<style>@keyframes grow{from{transform:scaleX(0)}}@keyframes draw{to{stroke-dashoffset:0}}</style>`+o}
 const dlg=document.getElementById("dlg"),scr=document.getElementById("screen");
 const open=k=>{const v=F[k];if(!v)return;
  document.getElementById("pl").classList.toggle("v",v.f==="9:16");
- scr.innerHTML=`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(v.id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`;
+ scr.innerHTML=v.src?`<video src="${esc(v.src)}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(v.id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`;
+ const dl=document.getElementById("dL");dl.style.display=v.src?"none":"";
  document.getElementById("dK").textContent=v.z+" · "+v.f;
  document.getElementById("dT").textContent=v.t;
  document.getElementById("dS").textContent=v.s;
- document.getElementById("dL").href=`https://drive.google.com/file/d/${encodeURIComponent(v.id)}/view`;
+ if(!v.src)dl.href=`https://drive.google.com/file/d/${encodeURIComponent(v.id)}/view`;
  dlg.showModal()};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)open(b.dataset.v)});
 document.getElementById("close").addEventListener("click",()=>dlg.close());
+// featured film
+const fv=document.getElementById("fvid"),fw=document.getElementById("fv");
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{const r=b.dataset.r;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));fw.classList.toggle("v",r==="9x16");fv.src=r==="9x16"?F.t1.srcV:F.t1.src;fv.load()}));
+const FR=["Opening ID card","T+2 today","T+1, one day shorter","Global shift","What it delivers","Three-layer plan","Indicative roadmap","Closing line"];
+const fr=document.getElementById("frames");
+fr.innerHTML=FR.map((c,i)=>`<figure><img loading="lazy" src="media/t1_frame_${i+1}.jpg" alt="Style frame: ${esc(c)}"><figcaption>${String(i+1).padStart(2,"0")} · ${esc(c)}</figcaption></figure>`).join("");
+const step=d=>fr.scrollBy({left:d*(fr.querySelector("figure").offsetWidth+12),behavior:"smooth"});
+document.getElementById("fprev").addEventListener("click",()=>step(-1));document.getElementById("fnext").addEventListener("click",()=>step(1));
+fr.tabIndex=0;fr.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+const FACTS=[["Hong Kong currently settles on T+2","Consultation Conclusions ¶29, p.11"],["T+2 is between the clearing house and brokers; broker–client terms may differ","HKEX Securities Market FAQ – Getting Started"],["US, Canada and Mexico moved to T+1 in May 2024","Consultation Conclusions ¶3, p.5"],["UK, EU/EEA and Switzerland plan to move in October 2027","Consultation Conclusions ¶3, p.5"],["Benefits: lower settlement risk, capital efficiency, alignment with major markets","Consultation Conclusions ¶5, p.5"],["109 consultation responses","Consultation Conclusions ¶12, p.6"],["Three-layer implementation framework","Consultation Conclusions ¶19, p.7; note p.10"],["Target 2H 2028, subject to market readiness and regulatory approvals","Consultation Conclusions ¶7, p.5; ¶202, p.43"],["Market readiness by September 2028","Consultation Conclusions ¶7, p.5"],["Indicative roadmap, Q4 2026 to 2H 2028","Implementation plan diagram, p.45"],["Closing line, adapted","Consultation Conclusions ¶6, p.5"]];
+document.getElementById("factrows").innerHTML=FACTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("close",()=>{scr.innerHTML=""});
 }
