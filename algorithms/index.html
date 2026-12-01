@@ -99,19 +99,18 @@ table.mt{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14.5px}
   
   <h2 style="font-size:20px;margin:34px 0 4px">模型一覽</h2>
   <div class="tw"><table class="mt">
-    <thead><tr><th>模型</th><th>學習類型</th><th>原理</th><th>對應 K 線問題</th></tr></thead>
+    <thead><tr><th>模型</th><th>原理</th><th>對應 K 線問題</th></tr></thead>
     <tbody>
-    <tr><td>線性回歸</td><td>監督式 · 回歸</td><td>以一條直線擬合價格，取得斜率與 R²</td><td>方向與力度</td></tr>
-    <tr><td>邏輯回歸</td><td>監督式 · 分類</td><td>估算每個位置屬於買方或賣方的機率</td><td>趨勢結構</td></tr>
-    <tr><td>K 近鄰（KNN）</td><td>監督式 · 實例</td><td>參考最接近的 7 筆成交，以多數決定</td><td>吸籌與買賣力量</td></tr>
-    <tr><td>決策樹</td><td>監督式 · 分類</td><td>以連串二元切割找出最具區分力的門檻</td><td>關鍵水平</td></tr>
-    <tr><td>隨機森林</td><td>監督式 · 集成</td><td>多棵決策樹各自判斷再投票</td><td>多時間框架共識</td></tr>
-    <tr><td>梯度提升</td><td>監督式 · 集成</td><td>逐棵樹修正上一輪的殘差</td><td>價格修正</td></tr>
-    <tr><td>支援向量機</td><td>監督式 · 分類</td><td>尋找兩類之間最闊的邊界</td><td>支持區</td></tr>
-    <tr><td>K-Means 分群</td><td>非監督式 · 分群</td><td>無需標籤，自行將參與者分為三群</td><td>參與者分類</td></tr>
-    <tr><td>神經網絡</td><td>監督式 · 深度</td><td>多層非線性網絡，擬合複雜形狀</td><td>過度擬合的風險</td></tr>
+    <tr><td>線性回歸</td><td>以一條直線擬合價格，取得斜率與 R²</td><td>方向與力度</td></tr>
+    <tr><td>邏輯回歸</td><td>估算每個位置屬於買方或賣方的機率</td><td>趨勢結構</td></tr>
+    <tr><td>K 近鄰（KNN）</td><td>參考最接近的 7 筆成交，以多數決定</td><td>吸籌與買賣力量</td></tr>
+    <tr><td>決策樹</td><td>以連串二元切割找出最具區分力的門檻</td><td>關鍵水平</td></tr>
+    <tr><td>隨機森林</td><td>多棵決策樹各自判斷再投票</td><td>多時間框架共識</td></tr>
+    <tr><td>梯度提升</td><td>逐棵樹修正上一輪的殘差</td><td>價格修正</td></tr>
+    <tr><td>支援向量機</td><td>尋找兩類之間最闊的邊界</td><td>支持區</td></tr>
+    <tr><td>K-Means 分群</td><td>無需標籤，自行將參與者分為三群</td><td>參與者分類</td></tr>
+    <tr><td>神經網絡</td><td>多層非線性網絡，擬合複雜形狀</td><td>過度擬合的風險</td></tr>
     </tbody></table></div>
-  <p class="close">市場上有三類參與者，各有心目中的價格。<span>要做的，是等價格走到自己的區域才出手。</span></p>
   <p class="note">模型以 scikit-learn 1.9 訓練；價格與成交全部為模擬數據，僅作概念示意，不構成投資建議。</p>
 </div>
 
