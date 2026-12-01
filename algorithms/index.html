@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>9 個機器學習模型，睇懂一張 K 線圖</title>
+<title>機器學習於 K 線結構分析之應用 · Alex Wong</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -50,45 +50,69 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 #fmet{margin:0 0 14px;color:var(--bull);font-weight:700;font-size:15px}
 .fnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .fcode small{color:var(--dim);font-size:13px}
+
+#focus{position:static;display:block;background:none;overflow:visible;margin:6px 0 0}
+.fwrap{max-width:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,3vw,32px);align-items:start}
+@media(max-width:760px){.fwrap{grid-template-columns:1fr}.vfig{position:static}}
+.vfig{position:sticky;top:12px}
+#ftitle{margin:6px 0 4px}
+.kind{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--probe);border:1px solid #1f3a4d;border-radius:99px;padding:2px 10px;margin:0 0 6px}
+.chips{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0 0}
+.chip{all:unset;cursor:pointer;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:#0d1117;color:var(--dim);font-weight:800;font-size:15px}
+.chip.on{background:var(--bull);color:#04140b;border-color:var(--bull)}
+.chip:focus-visible{outline:2px solid var(--bull)}
+table.mt{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14.5px}
+.mt th,.mt td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.mt th{color:var(--dim);font-weight:700;font-size:12.5px;letter-spacing:.04em}
+.mt td:first-child{white-space:nowrap;font-weight:700}
+.tw{overflow-x:auto}
+.fig-cap{color:var(--dim);font-size:13px;margin:8px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <p class="brand"><a href="../" style="color:inherit;text-decoration:none">← Alex Wong · Portfolio</a> · Alpha Trade</p>
-  <h1>9 個機器學習模型，睇懂一張 K 線圖</h1>
-  <p class="sub">機器學習，就係俾電腦睇大量數據，自己搵出規律，而唔係人手逐條寫規則。我用咗 9 個常見模型，每個各自睇市場嘅一個面向：方向、趨勢結構、買賣力量、關鍵價位、多時間框架、修正、支持區、參與者分類同過度擬合。每一格都係模型真係訓練出嚟嘅結果：分界線、機率色塊、支持向量、分群中心，全部由模型計，唔係手畫。撳任何一格放大睇數據。</p>
-  <div class="tools"><button class="btn" id="tour">▶ 逐格播放</button></div>
-  <div class="grid" id="grid"></div>
-  
-  <h2 style="font-size:20px;margin:28px 0 10px">9 個模型係咩嚟？</h2>
-  <ol class="mlist" style="padding-left:20px;display:grid;gap:10px;color:#c9d2db;font-size:16px;line-height:1.55">
-    <li><b>線性回歸</b>：用一條直線貼住價格，睇方向同斜率，係最基本嘅預測模型。</li>
-    <li><b>邏輯回歸</b>：計一個位置屬於買方定賣方嘅機率，畫出升勢同跌勢之間嘅分界線。</li>
-    <li><b>K 近鄰（KNN）</b>：睇附近最相似嘅 7 筆成交，用多數決定呢個價位係買多定賣多。</li>
-    <li><b>決策樹</b>：用一連串「係／唔係」切開市場，自動搵出最關鍵嘅價位同時間。</li>
-    <li><b>隨機森林</b>：好多棵決策樹各自睇日線、1 小時、5 分鐘，再投票，大部分都同意先算數。</li>
-    <li><b>梯度提升</b>：一棵樹接一棵樹，專門修正前面做錯嘅位，越改越貼近真實價格。</li>
-    <li><b>支援向量機（SVM）</b>：搵出分開兩邊最闊嘅緩衝區，即係支持區。</li>
-    <li><b>K-Means 分群</b>：唔使預先分類，模型自己將參與者分成短線、波段、長線三堆。</li>
-    <li><b>神經網絡</b>：多層網絡，擅長學複雜形狀，但數據少嗰陣好易背熟晒，即係過度擬合。</li>
-  </ol>
-  <p class="close">市場上有三類人各自有個價。<span>你要做嘅，係等價格去到你嗰個區先出手。</span></p>
-  <p class="note">模型以 scikit-learn 1.9 訓練；價格同成交全部係模擬數據，只作概念示意，唔構成投資建議。</p>
-</div>
-
-<div id="focus" role="dialog" aria-modal="true" aria-labelledby="ftitle">
+  <h1>機器學習於 K 線結構分析之應用</h1>
+  <p style="color:var(--bull);font-weight:700;margin:0 0 12px;font-size:clamp(15px,2.4vw,19px)">Nine Machine-Learning Models for Candlestick Structure Analysis: A Visual Study</p>
+  <p class="sub">機器學習是讓電腦從大量數據中自行歸納規律，而非由人逐條撰寫規則。本研究選取九種常見模型，分別對應 K 線分析中的九個問題：方向、趨勢結構、買賣力量、關鍵價位、多時間框架、修正、支持區、參與者分類與過度擬合。以下圖像由 scikit-learn 實際訓練後的輸出繪製，並非手繪。</p>
+  <div id="focus">
   <div class="fwrap">
-    <div class="fhead"><small id="fnum"></small><button class="btn" id="fclose" aria-label="關閉">✕</button></div>
-    <div class="ffig"><canvas id="fcv"></canvas></div>
-    <h2 id="ftitle"></h2>
-    <p id="fdesc"></p>
-    <p id="fmet"></p>
-    <div class="fnav">
-      <button class="btn" id="fprev">‹ 上一個</button>
-      <button class="btn" id="fnext">下一個 ›</button>
-      <button class="btn" id="fauto">▶ 自動</button>
+    <div class="vfig">
+      <div class="ffig"><canvas id="fcv"></canvas></div>
+      <div class="chips" id="chips" role="tablist" aria-label="選擇模型"></div>
+      <p class="fig-cap">圖中價格與成交為模擬數據；分界線、機率區域、分群中心均由模型計算。</p>
+    </div>
+    <div>
+      <small id="fnum" style="color:var(--dim)"></small>
+      <h2 id="ftitle"></h2>
+      <span class="kind" id="fkind"></span>
+      <p id="fdesc"></p>
+      <p id="fmet"></p>
+      <div class="fnav">
+        <button class="btn" id="fprev">‹ 上一個</button>
+        <button class="btn" id="fnext">下一個 ›</button>
+        <button class="btn" id="fauto">❚❚ 暫停</button>
+      </div>
     </div>
   </div>
+</div>
+  
+  <h2 style="font-size:20px;margin:34px 0 4px">模型一覽</h2>
+  <div class="tw"><table class="mt">
+    <thead><tr><th>模型</th><th>學習類型</th><th>原理</th><th>對應 K 線問題</th></tr></thead>
+    <tbody>
+    <tr><td>線性回歸</td><td>監督式 · 回歸</td><td>以一條直線擬合價格，取得斜率與 R²</td><td>方向與力度</td></tr>
+    <tr><td>邏輯回歸</td><td>監督式 · 分類</td><td>估算每個位置屬於買方或賣方的機率</td><td>趨勢結構</td></tr>
+    <tr><td>K 近鄰（KNN）</td><td>監督式 · 實例</td><td>參考最接近的 7 筆成交，以多數決定</td><td>吸籌與買賣力量</td></tr>
+    <tr><td>決策樹</td><td>監督式 · 分類</td><td>以連串二元切割找出最具區分力的門檻</td><td>關鍵水平</td></tr>
+    <tr><td>隨機森林</td><td>監督式 · 集成</td><td>多棵決策樹各自判斷再投票</td><td>多時間框架共識</td></tr>
+    <tr><td>梯度提升</td><td>監督式 · 集成</td><td>逐棵樹修正上一輪的殘差</td><td>價格修正</td></tr>
+    <tr><td>支援向量機</td><td>監督式 · 分類</td><td>尋找兩類之間最闊的邊界</td><td>支持區</td></tr>
+    <tr><td>K-Means 分群</td><td>非監督式 · 分群</td><td>無需標籤，自行將參與者分為三群</td><td>參與者分類</td></tr>
+    <tr><td>神經網絡</td><td>監督式 · 深度</td><td>多層非線性網絡，擬合複雜形狀</td><td>過度擬合的風險</td></tr>
+    </tbody></table></div>
+  <p class="close">市場上有三類參與者，各有心目中的價格。<span>要做的，是等價格走到自己的區域才出手。</span></p>
+  <p class="note">模型以 scikit-learn 1.9 訓練；價格與成交全部為模擬數據，僅作概念示意，不構成投資建議。</p>
 </div>
 
 <script>
@@ -123,7 +147,7 @@ const heat=(c,m,H,A,edge=1)=>{if(A<=0)return;const cw=(m.X(1)-m.X(0))/(GX-1),ch=
 
 const build=D=>{[GX,GY]=D.grid;const S=[];
 
-/* 01 */{const L=D.linear,n=L.y.length;S.push({ml:'線性回歸',name:'方向',desc:'價格由 A 走去 B。條回歸線話你知市場行緊邊個方向、斜得有幾勁。',
+/* 01 */{const L=D.linear,n=L.y.length;S.push({ml:'線性回歸',name:'方向',desc:'價格由 A 點移動至 B 點。回歸線量化市場的運行方向與斜率，R² 則反映趨勢的穩定程度。',
  met:`R² ${L.r2} · 平均每支 K 線 +${L.slope} 點 · ${L.p0} → ${L.p1}`,
  draw(c,w,h,p,m){const px=L.y.map((y,i)=>[m.X(i/(n-1)),m.Y(y)]),out=partial(px,seg(p,0,.42));
   line(c,out,BULL,1.6*m.s,[],.85);out.forEach(([x,y])=>dot(c,x,y,2*m.s,BULL));
@@ -134,8 +158,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 
 /* 02 */{const G=D.logistic,bnd=x=>-(G.w[0]*x+G.b)/G.w[1];
  const pv=[[.03,-.02],[.15,.16,'H'],[.27,.03,'L'],[.42,.2,'HH'],[.53,.04,'HL'],[.69,.22,'HH'],[.79,.05,'HL'],[.87,.12,'LH',1],[.97,-.16,'LL',1]];
- S.push({ml:'邏輯回歸',name:'趨勢結構',desc:'模型用 180 個價位學出升勢嘅分界線。HH、HL 企喺線上面就係升勢；一跌穿、出現 LH 同 LL，結構就轉咗。',
- met:`分類準確率 ${pct(G.acc)} · 分界線係模型學出嚟嘅`,
+ S.push({ml:'邏輯回歸',name:'趨勢結構',desc:'模型以 180 個價位學習升勢與跌勢之間的分界線。高點與低點持續墊高（HH、HL）並位於界線之上，視為上升結構；一旦跌穿並出現 LH、LL，結構即告轉變。',
+ met:`分類準確率 ${pct(G.acc)} · 分界線由模型學習得出`,
  draw(c,w,h,p,m){const fp=seg(p,0,.15)*(1-.75*seg(p,.42,.5));G.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),2*m.s,q[2]?BULL:BEAR,fp*.8*clamp(seg(p,0,.15)*2-i/360)));
   const H=seg(p,.18,.36);heat(c,m,G.heat,H*.9,0);if(H>0){const k=ease(H);line(c,[[m.X(0),m.Y(bnd(0))],[m.X(k),m.Y(bnd(k))]],INK,1.6*m.s,[6,5])}
   const px=pv.map(v=>[m.X(v[0]),m.Y(bnd(v[0])+v[1])]),k=seg(p,.42,.84),q=k*(pv.length-1);if(k<=0)return;const out=partial(px,k);
@@ -143,8 +167,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
   pv.forEach((v,i)=>{if(v[2]&&q>=i-.02){const up=['H','HH','LH'].includes(v[2]),col=v[3]?BEAR:BULL;dot(c,px[i][0],px[i][1],3*m.s,col);txt(c,v[2],px[i][0],px[i][1]+(up?-1:1)*m.fs*.95,col,m.fs,'center',900)}});
   if(p>.84)txt(c,'結構轉變',m.X(.5),m.Y(.04),BEAR,m.fs*1.25,'center',900,(.6+.4*Math.sin(p*90))*seg(p,.84,.87))}})}
 
-/* 03 */{const K=D.knn,N=K.probe.length;S.push({ml:'K 近鄰（KNN）',name:'吸籌',desc:'買賣雙方嘅成交混埋一齊。個波每去到一個價，模型就搵最近嗰 7 筆成交，睇買多定賣多：雙方都喺度試緊，邊度先係合理價。',
- met:`k = 7 · 90 筆模擬成交 · 連線係模型真係搵到嘅 7 個鄰居`,
+/* 03 */{const K=D.knn,N=K.probe.length;S.push({ml:'K 近鄰（KNN）',name:'吸籌',desc:'買賣雙方的成交相互交錯。探測點每移至一個價位，模型便找出最接近的 7 筆成交，統計買方與賣方的比例，用以判斷雙方正在試探的合理價區。',
+ met:`k = 7 · 90 筆模擬成交 · 連線為模型實際找到的 7 個鄰居`,
  draw(c,w,h,p,m){line(c,[[m.X(0),m.Y(.2)],[m.X(1),m.Y(.2)],[m.X(1),m.Y(.8)],[m.X(0),m.Y(.8)],[m.X(0),m.Y(.2)]],DIM,1,[3,5]);
   txt(c,'吸籌區',m.X(0),m.Y(.8)-m.fs*.8,DIM,m.fs*.9);heat(c,m,K.heat,seg(p,.78,.88)*.8,0);
   const A=seg(p,0,.12);K.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),2.3*m.s,q[2]?BULL:BEAR,clamp(A*1.6-i/150)*.85));
@@ -156,8 +180,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
   c.save();c.shadowColor=col;c.shadowBlur=14*m.s;dot(c,bx,by,6*m.s,col,on);c.restore();dot(c,bx,by,2.4*m.s,'#fff',on);
   txt(c,`買 ${g} : 賣 ${7-g}`,b[0]>.55?m.X(0):m.X(1),by-m.fs*.85,col,m.fs*.95,b[0]>.55?'left':'right',900,on)}})}
 
-/* 04 */{const T=D.tree,lv=T.splits[0].t,vx=T.splits[1].t;S.push({ml:'決策樹',name:'關鍵水平',desc:'決策樹第一刀自己揀咗一個價位切開市場：升穿做多，跌穿做空。第二刀切時間：未到確認位之前，上落冇規律，你要做嘅就係等。',
- met:`第一刀：價格 ${lv} · 第二刀：時間 ${vx} · 深度 3 準確率 ${pct(T.depths[2].acc)}`,
+/* 04 */{const T=D.tree,lv=T.splits[0].t,vx=T.splits[1].t;S.push({ml:'決策樹',name:'關鍵水平',desc:'決策樹的第一次切割由模型自行選出一個價位：突破偏多，跌破偏空。第二次切割落在時間軸：確認位出現之前走勢缺乏規律，宜觀望等待。',
+ met:`第一次切割：價格 ${lv} · 第二次切割：時間 ${vx} · 深度 3 準確率 ${pct(T.depths[2].acc)}`,
  draw(c,w,h,p,m){const A=seg(p,0,.12);
   const d=p<.42?0:p<.66?1:2,H=T.depths[d].heat,ha=seg(p,.14,.24);heat(c,m,H,ha*.95,1);
   T.pts.forEach((q,i)=>dot(c,m.X(q[0]),m.Y(q[1]),1.9*m.s,q[2]?BULL:BEAR,clamp(A*1.6-i/300)*(.85-.45*ha)));
@@ -166,8 +190,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
   const L3=seg(p,.7,.78);if(L3>0){tag(c,'做多',m.X(.97),m.Y(.73),BULL,m.fs*1.05,'right',L3);tag(c,'做空',m.X(.97),m.Y(.42),BEAR,m.fs*1.05,'right',L3)}
   if(ha>0)txt(c,`深度 ${d+1}`,m.X(0),m.Y(1.04),DIM,m.fs*.85,'left',700,ha)}})}
 
-/* 05 */{const F=D.forest,n=F.seq.length,rows=[{n:'日線',sl:.15},{n:'1 小時',sl:.05}];S.push({ml:'隨機森林',name:'多時間框架',desc:'15 棵決策樹各自睇日線、1 小時、5 分鐘嘅走勢再投票。只有大部分樹都指向同一方向，先至入市。',
- met:`15 棵樹 · 三個時間框架嘅重要性：日線 ${pct(F.imp[0])}、1 小時 ${pct(F.imp[1])}、5 分鐘 ${pct(F.imp[2])}`,
+/* 05 */{const F=D.forest,n=F.seq.length,rows=[{n:'日線',sl:.15},{n:'1 小時',sl:.05}];S.push({ml:'隨機森林',name:'多時間框架',desc:'15 棵決策樹分別參考日線、1 小時與 5 分鐘的走勢，再以投票決定結果。僅當多數樹木指向同一方向時，訊號才成立。',
+ met:`15 棵樹 · 特徵重要性：日線 ${pct(F.imp[0])}、1 小時 ${pct(F.imp[1])}、5 分鐘 ${pct(F.imp[2])}`,
  draw(c,w,h,p,m){const k=Math.round(seg(p,.12,.78)*(n-1)),st=F.seq[k],up=st.votes.reduce((a,b)=>a+b,0);const ys=[.88,.64,.4];
   const sl=[...rows.map(r=>r.sl),st.m5];
   ['日線','1 小時','5 分鐘'].forEach((nm,r)=>{const A=seg(p,r*.04,.08+r*.04);txt(c,nm,m.X(0),m.Y(ys[r]),INK,m.fs*.85,'left',700,A);
@@ -177,16 +201,16 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
   const ok=up>=12,A=seg(p,.14,.2);txt(c,`上 ${up} · 下 ${15-up}`,m.X(.98),m.Y(.22),ok?BULL:DIM,m.fs*.95,'right',900,A);
   txt(c,ok?'共振 → 入市':'未一致 → 等',m.X(0),m.Y(.06),ok?BULL:DIM,m.fs*1.15,'left',900,A)}})}
 
-/* 06 */{const B=D.boost,n=B.y.length,ns=B.stages.length;S.push({ml:'梯度提升',name:'修正',desc:'每加一棵樹，都係專門去修正之前啲樹做錯嘅位。好似價格升過龍會回、跌過頭會彈，一路修正，越嚟越貼近真實價格。',
- met:`150 棵樹 · 誤差由 ${pct(B.stages[0].err)} 跌到 ${pct(B.stages[ns-1].err)}`,
+/* 06 */{const B=D.boost,n=B.y.length,ns=B.stages.length;S.push({ml:'梯度提升',name:'修正',desc:'每新增一棵樹，專門修正前面各樹的殘差。類比價格過度上升會回落、過度下跌會反彈，模型逐步修正，愈來愈貼近真實價格。',
+ met:`150 棵樹 · 誤差由 ${pct(B.stages[0].err)} 降至 ${pct(B.stages[ns-1].err)}`,
  draw(c,w,h,p,m){const s=ease(seg(p,.08,.82))*(ns-1),i0=Math.floor(s),i1=Math.min(ns-1,i0+1),f=s-i0,A=B.stages[i0],Bn=B.stages[i1];
   const mod=i=>A.y[i]+(Bn.y[i]-A.y[i])*f,err=A.err+(Bn.err-A.err)*f;
   B.y.forEach((y,i)=>{const x=m.X(i/(n-1));line(c,[[x,m.Y(y)],[x,m.Y(mod(i))]],BEAR,1.2*m.s,[],.55);dot(c,x,m.Y(y),2*m.s,INK,.8)});
   c.save();c.shadowColor=BULL;c.shadowBlur=8*m.s;line(c,B.y.map((_,i)=>[m.X(i/(n-1)),m.Y(mod(i))]),BULL,2.4*m.s);c.restore();
   txt(c,`第 ${f>.5?Bn.n:A.n} 棵樹`,m.X(0),m.Y(1.03),INK,m.fs,'left',900);txt(c,`誤差 ${pct(err)}`,m.X(1),m.Y(1.03),BEAR,m.fs,'right',900)}})}
 
-/* 07 */{const V=D.svm,cs=V.candles,ln=d=>x=>-(V.w[0]*x+V.b-d)/V.w[1];S.push({ml:'支援向量機（SVM）',name:'支持區',desc:'SVM 喺收市價同下影線之間，搵出最闊嘅緩衝區，呢個就係支持區。決定呢個區喺邊嘅，只係貼住邊界嗰幾點，即係「支持向量」。',
- met:`支持向量：${V.sv.length} 個 · 其餘 ${V.X.length-V.sv.length} 點移走都唔影響個區`,
+/* 07 */{const V=D.svm,cs=V.candles,ln=d=>x=>-(V.w[0]*x+V.b-d)/V.w[1];S.push({ml:'支援向量機（SVM）',name:'支持區',desc:'SVM 在收市價與下影線之間尋找最闊的緩衝區，即為支持區。決定此區位置的，只有貼近邊界的少數點，稱為「支持向量」。',
+ met:`支持向量：${V.sv.length} 個 · 其餘 ${V.X.length-V.sv.length} 點移除後不影響該區`,
  draw(c,w,h,p,m){const Z=seg(p,.5,.62),c0=ln(0),up=ln(1),dn=ln(-1);
   if(Z>0){c.globalAlpha=.14*Z;c.fillStyle=BULL;c.beginPath();c.moveTo(m.X(0),m.Y(up(0)));c.lineTo(m.X(1),m.Y(up(1)));c.lineTo(m.X(1),m.Y(dn(1)));c.lineTo(m.X(0),m.Y(dn(0)));c.fill();c.globalAlpha=1;
    line(c,[[m.X(0),m.Y(c0(0))],[m.X(1),m.Y(c0(1))]],BULL,1.6*m.s,[],Z);[up,dn].forEach(f=>line(c,[[m.X(0),m.Y(f(0))],[m.X(1),m.Y(f(1))]],BULL,1,[4,4],Z));
@@ -195,8 +219,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
   cs.slice(0,k).forEach((d,i)=>{const x=m.X((i+.5)/cs.length),col=d[1]>=d[0]?BULL:BEAR;line(c,[[x,m.Y(d[2])],[x,m.Y(d[3])]],col,1.2*m.s);c.fillStyle=col;const t=m.Y(Math.max(d[0],d[1])),b=m.Y(Math.min(d[0],d[1]));c.fillRect(x-bw/2,t,bw,Math.max(1.5,b-t))});
   const S2=seg(p,.64,.7);if(S2>0){const pl=1+.25*Math.sin(p*40);V.sv.forEach(i=>{const q=V.X[i];ring(c,m.X(q[0]),m.Y(q[1]),6*m.s*pl,PROBE,1.6*m.s,S2)});txt(c,'支持向量',m.X(0),m.Y(.08),PROBE,m.fs*.95,'left',900,S2)}}})}
 
-/* 08 */{const K=D.kmeans,hs=K.hist,COL=['#59c3ff','#ffc857','#c6a4ff'];S.push({ml:'K-Means 分群',name:'三類參與者',desc:'按持倉時間同心目中嘅價，K-Means 自己將參與者分成三堆：短線、波段、長線。每類人都有自己嘅合理價，三個價唔再一致嗰陣，價格就會大幅郁動。',
- met:`${hs.length-1} 輪迭代收斂 · 中心點位置全部由模型計`,
+/* 08 */{const K=D.kmeans,hs=K.hist,COL=['#59c3ff','#ffc857','#c6a4ff'];S.push({ml:'K-Means 分群',name:'三類參與者',desc:'按持倉時間與心目中的價格，K-Means 自行將參與者分為三群：短線、波段、長線。每一群各有其合理價；當三個價位不再一致，價格往往出現較大波動。',
+ met:`${hs.length-1} 輪迭代後收斂 · 中心點位置全部由模型計算`,
  draw(c,w,h,p,m){const st=seg(p,.12,.62)*(hs.length-1),i0=Math.floor(st),f=ease(st-i0),i1=Math.min(hs.length-1,i0+1);
   const cur=hs[i0].map((a,j)=>[a[0]+(hs[i1][j][0]-a[0])*f,a[1]+(hs[i1][j][1]-a[1])*f]),lab=p<.12?null:K.labels[Math.min(K.labels.length-1,i0)];
   txt(c,'持倉時間：長 ← → 短',m.X(.5),m.Y(-.06),DIM,m.fs*.8,'center',700,seg(p,0,.1));
@@ -207,8 +231,8 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
    if(L>0){line(c,[[m.X(-.02),y],[m.X(1.02),y]],COL[j],1.2*m.s,[5,4],L);txt(c,K.names[j]+'合理價',x<m.X(.5)?m.X(1.02):m.X(-.02),y-m.fs*.8,COL[j],m.fs*.9,x<m.X(.5)?'right':'left',900,L)}
    c.save();c.shadowColor=COL[j];c.shadowBlur=12*m.s;ring(c,x,y,7*m.s,COL[j],2.2*m.s);c.restore();line(c,[[x-4*m.s,y],[x+4*m.s,y]],COL[j],1.6*m.s);line(c,[[x,y-4*m.s],[x,y+4*m.s]],COL[j],1.6*m.s)})}})}
 
-/* 09 */{const N=D.mlp,sn=N.snaps;S.push({ml:'神經網絡',name:'過度擬合',desc:'一個 128×128 嘅神經網絡，只用 50 個點訓練。訓練越耐，界線彎到貼晒每一點，回測升到 100%；但用 400 個新數據去試，準確率反而跌返落嚟。指標加得越多，越容易中呢個伏。',
- met:`回測最高 ${pct(Math.max(...sn.map(s=>s.tr)))} · 實戰最高 ${pct(Math.max(...sn.map(s=>s.te)))}，最後跌到 ${pct(sn[sn.length-1].te)}`,
+/* 09 */{const N=D.mlp,sn=N.snaps;S.push({ml:'神經網絡',name:'過度擬合',desc:'以 50 個數據點訓練一個 128×128 的神經網絡。訓練愈久，界線愈貼合每一點，回測升至 100%；但以 400 筆新數據檢驗，準確率反而下降。可調參數與指標愈多，愈容易出現這種過度擬合。',
+ met:`回測最高 ${pct(Math.max(...sn.map(s=>s.tr)))} · 實戰最高 ${pct(Math.max(...sn.map(s=>s.te)))}，最終降至 ${pct(sn[sn.length-1].te)}`,
  draw(c,w,h,p,m){const k=Math.min(sn.length-1,Math.floor(seg(p,.05,.8)*sn.length)),s=sn[k];
   heat(c,m,s.heat,seg(p,0,.08),1);N.pts.forEach(q=>dot(c,m.X(q[0]),m.Y(q[1]),2.8*m.s,q[2]?BULL:BEAR,.95));
   txt(c,`第 ${s.ep} 輪`,m.X(0),m.Y(-.04),DIM,m.fs*.85,'left',700);
@@ -219,30 +243,27 @@ const build=D=>{[GX,GY]=D.grid;const S=[];
 return S};
 
 /* ---------- rendering ---------- */
-const grid=document.getElementById('grid'),fcv=document.getElementById('fcv'),$=id=>document.getElementById(id);
+const fcv=document.getElementById('fcv'),$=id=>document.getElementById(id);
 const fit=cv=>{const d=Math.min(2.5,devicePixelRatio||1),r=cv.getBoundingClientRect();cv._w=r.width;cv._h=r.height;cv._d=d;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));cv._ctx=cv.getContext('2d')};
+const KIND=['監督式 · 回歸','監督式 · 分類','監督式 · 實例學習','監督式 · 分類','監督式 · 集成（投票）','監督式 · 集成（提升）','監督式 · 邊界最大化','非監督式 · 分群','監督式 · 深度學習'];
 const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));ro.observe(fcv);
-let S=[],cvs=[],t0=performance.now(),fi=-1,ft0=0,auto=false,lastBtn=null;
+let S=[],cvs=[],t0=performance.now(),fi=-1,ft0=0,auto=true,lastBtn=null;
 const paint=(cv,i,p)=>{if(!cv._ctx||!cv._w)return;const c=cv._ctx,w=cv._w,h=cv._h,m=M(w,h);c.setTransform(cv._d,0,0,cv._d,0,0);bgGrid(c,w,h,m);
   try{S[i].draw(c,w,h,p,m)}catch(e){console.error(e)}const f=seg(p,.95,1);if(f>0){c.globalAlpha=f;c.fillStyle=BG;c.fillRect(0,0,w,h);c.globalAlpha=1}};
-const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met};
+const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;$('fkind').textContent=KIND[i];document.querySelectorAll('.chip').forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i)});$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met};
 const loop=now=>{const p=reduce?.9:((now-t0)/1000/P)%1;cvs.forEach(cv=>paint(cv,cv._i,p));
   if(fi>=0){const fp=reduce?.9:((now-ft0)/1000/P)%1;paint(fcv,fi,fp);if(auto&&!reduce&&(now-ft0)/1000>=P)show((fi+1)%S.length)}
   requestAnimationFrame(loop)};
-const open=(i,a=false)=>{$('focus').classList.add('open');document.body.style.overflow='hidden';auto=a;setAuto();show(i);requestAnimationFrame(()=>fit(fcv));$('fclose').focus()};
-const setAuto=()=>{$('fauto').classList.toggle('on',auto);$('fauto').textContent=auto?'❚❚ 暫停':'▶ 自動'};
-const close=()=>{$('focus').classList.remove('open');document.body.style.overflow='';fi=-1;auto=false;lastBtn&&lastBtn.focus()};
-grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&S.length){lastBtn=b;open(+b.dataset.i)}});
-$('tour').addEventListener('click',e=>{if(!S.length)return;lastBtn=e.currentTarget;open(0,true)});
-$('fclose').addEventListener('click',close);
+const setAuto=()=>{$('fauto').classList.toggle('on',auto);$('fauto').textContent=auto?'❚❚ 暫停':'▶ 自動播放'};
 $('fprev').addEventListener('click',()=>show((fi+S.length-1)%S.length));
 $('fnext').addEventListener('click',()=>show((fi+1)%S.length));
 $('fauto').addEventListener('click',()=>{auto=!auto;setAuto();ft0=performance.now()});
-addEventListener('keydown',e=>{if(fi<0)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show((fi+1)%S.length);if(e.key==='ArrowLeft')show((fi+S.length-1)%S.length)});
+addEventListener('keydown',e=>{if(fi<0)return;if(e.key==='ArrowRight')show((fi+1)%S.length);if(e.key==='ArrowLeft')show((fi+S.length-1)%S.length)});
 fetch('data.json').then(r=>r.json()).then(D=>{S=build(D);
-  grid.innerHTML=S.map((s,i)=>`<button class="card" data-i="${i}" aria-label="${s.ml}：${s.name}"><div class="fig"><canvas></canvas></div><div class="cap"><small>${String(i+1).padStart(2,'0')} · ${s.ml}</small><b>${s.name}</b></div></button>`).join('');
-  grid.querySelectorAll('canvas').forEach((cv,i)=>{cv._i=i;cvs.push(cv);ro.observe(cv)});t0=performance.now();requestAnimationFrame(loop)})
- .catch(()=>{grid.textContent='模型數據載入失敗，請重新整理。'});
+  $('chips').innerHTML=S.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-label="${x.ml}">${i+1}</button>`).join('');
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){auto=false;setAuto();show(+b.dataset.i)}});
+  fit(fcv);auto=!reduce;setAuto();show(0);requestAnimationFrame(loop)})
+ .catch(()=>{$('ftitle').textContent='模型數據載入失敗，請重新整理。'});
 }
 </script>
 </body>
