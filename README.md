@@ -11,5 +11,11 @@ Creative and motion graphics portfolio: bilingual financial explainer films, vis
 - Self-hosted (recommended for key work): put the .mp4 (H.264, under ~25 MB) in `media/` and add `{src:"media/name.mp4", t:"Title", z:"中文", f:"16:9", s:"One-line description"}` to `F`.
 - From Google Drive: set sharing to "Anyone with the link → Viewer" and add `{id:"<drive id>", ...}` instead of `src`.
 
+## Interactive: nine ML models (`algorithms/`)
+- `algorithms/scenes.js` is the master copy of the scene engine (drawing, layout, labels) shared with the Alpha Trade version of the page. Edit visuals here only.
+- `algorithms/data.json` holds the real scikit-learn model outputs.
+- The page builds scenes with `ALGO.build(data, 'zh')` (written Chinese); the Alpha Trade page uses `'yue'`.
+- `media/algo_loop.mp4` on the home page is a screen recording and must be re-rendered when the visuals change.
+
 ## Hosting
 GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
