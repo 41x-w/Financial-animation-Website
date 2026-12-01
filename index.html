@@ -168,7 +168,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <nav class="top">
   <b>Alex Wong</b>
   <div class="links">
-    <a href="#work">Work</a><a href="#lab">Algorithms</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
+    <a href="#work">Work</a><a href="#copper">Copper</a><a href="#charts">Charts</a><a href="#lab">Algorithms</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
   </div>
 </nav>
 
@@ -183,7 +183,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
     </div>
     <div class="facts">
       <div><b>10 yrs</b><span>film &amp; photography</span></div>
-      <div><b>11</b><span>films, two visual systems</span></div>
+      <div><b>12</b><span>films, two visual systems</span></div>
       <div><b>EN · 粵 · 中</b><span>bilingual subtitles</span></div>
     </div>
   </div>
@@ -225,6 +225,56 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
         <tbody id="factrows"></tbody>
       </table>
     </details>
+  </div>
+</section>
+
+<section class="band" id="copper" style="padding-top:0">
+  <div class="wrap">
+    <p class="kick">Featured work · concept piece</p>
+    <h2>Who really sets the price of copper?</h2>
+    <p class="zh" style="color:var(--soft);margin:-6px 0 14px">銅價喺邊度定？LME vs CME</p>
+    <p class="lead">A 127-second explainer that starts from copper's 2026 record and lands on HKEX: the price is set in London, at an exchange HKEX owns. Real LME data, real maps and photographs, delivered in 16:9 and 9:16.</p>
+    <div class="feat">
+      <div>
+        <div class="vwrap" id="cv"><video id="cvid" controls playsinline preload="metadata" poster="media/cu_poster.jpg" src="media/cu_16x9.mp4"></video></div>
+        <div class="seg" role="group" aria-label="Aspect ratio"><button aria-pressed="true" data-cr="16x9">16:9 · YouTube / web</button><button aria-pressed="false" data-cr="9x16">9:16 · Reels / Shorts</button></div>
+      </div>
+      <dl class="fdl">
+        <dt>Brief</dt><dd>Explain why a London exchange matters to Hong Kong, starting from a headline viewers already know: copper's record and November fall.</dd>
+        <dt>Idea</dt><dd>Two models, two symbols: the LME as "hedge + warehouse = semi-physical", the CME as an electronic supermarket. Hong Kong closes the film as a hub, with lines to Shanghai, Shenzhen, London and Dubai.</dd>
+        <dt>Craft</dt><dd>Price chart drawn from World Bank data, not by hand; metals light up as the narration names them; year counters roll like a scroll; Natural Earth maps with a moving camera; duotone photographs revealed from the map pin.</dd>
+        <dt>Accuracy</dt><dd>Three review rounds. The check caught and fixed two errors: the record was driven mainly by US tariff fears, not AI demand, and an early chart used COMEX rather than LME prices. Footnotes on every scene.</dd>
+        <dt>Delivered</dt><dd>16:9 and 9:16 masters, with and without subtitles; bilingual, English and Chinese .srt; timed script; fact sheet; editable source.</dd>
+      </dl>
+    </div>
+    <p class="kick" style="margin-top:40px">Style frames</p>
+    <div class="frames scroll" id="cframes"></div>
+    <div class="fbtns"><button class="btn ghost" id="cprev" aria-label="Previous frame">←</button><button class="btn ghost" id="cnext" aria-label="Next frame">→</button></div>
+    <details class="facts-d">
+      <summary>Fact check: every on-screen fact and its source</summary>
+      <table class="stack">
+        <thead><tr><th>On screen</th><th>Source</th></tr></thead>
+        <tbody id="cfactrows"></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="charts" style="background:var(--card)">
+  <div class="wrap lab">
+    <div><span class="labimg"><video id="ckVid" src="media/chartkit_loop.mp4" poster="media/chartkit_poster.jpg" muted loop playsinline preload="metadata" aria-label="Chart template demo: copper line draws, a band marks the tariff period, then the line morphs into aluminium" style="aspect-ratio:16/9"></video></span></div>
+    <div>
+      <p class="kick">Data charts · reusable template</p>
+      <h2>Charts generated from data, never drawn by hand</h2>
+      <p class="lead" style="margin-bottom:18px">A code template for animated trend charts. Change the numbers and it renders a new chart in both 16:9 and 9:16, so a figure on screen can always be traced back to its source.</p>
+      <ul class="rules" style="margin-bottom:24px">
+        <li>The line draws on while each data point pops in at the moment the line reaches it.</li>
+        <li>A counter follows the head of the line, with tabular figures so digits never jump.</li>
+        <li>A shaded band marks a period of interest, such as the 2026 tariff scare.</li>
+        <li>One chart morphs into another (copper into aluminium) while the axis re-scales.</li>
+        <li>Data: World Bank Pink Sheet, LME quarterly averages.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -453,6 +503,19 @@ document.getElementById("fprev").addEventListener("click",()=>step(-1));document
 fr.tabIndex=0;fr.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 const FACTS=[["Hong Kong currently settles on T+2","Consultation Conclusions ¶29, p.11"],["T+2 is between the clearing house and brokers; broker–client terms may differ","HKEX Securities Market FAQ – Getting Started"],["US, Canada and Mexico moved to T+1 in May 2024","Consultation Conclusions ¶3, p.5"],["UK, EU/EEA and Switzerland plan to move in October 2027","Consultation Conclusions ¶3, p.5"],["Benefits: lower settlement risk, capital efficiency, alignment with major markets","Consultation Conclusions ¶5, p.5"],["109 consultation responses","Consultation Conclusions ¶12, p.6"],["Three-layer implementation framework","Consultation Conclusions ¶19, p.7; note p.10"],["Target 2H 2028, subject to market readiness and regulatory approvals","Consultation Conclusions ¶7, p.5; ¶202, p.43"],["Market readiness by September 2028","Consultation Conclusions ¶7, p.5"],["Indicative roadmap, Q4 2026 to 2H 2028","Implementation plan diagram, p.45"],["Closing line, adapted","Consultation Conclusions ¶6, p.5"]];
 document.getElementById("factrows").innerHTML=FACTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
+// copper film
+{
+const CU={src:"media/cu_16x9.mp4",srcV:"media/cu_9x16.mp4"};
+const cv=document.getElementById("cvid"),cw=document.getElementById("cv");
+document.querySelectorAll("[data-cr]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-cr]").forEach(x=>x.setAttribute("aria-pressed",x===b));const v=b.dataset.cr==="9x16";cw.classList.toggle("v",v);cv.src=v?CU.srcV:CU.src;cv.load()}));
+const CFR=["Opening ID card","Real LME price chart","Where the price is set","Metals light up with the narration","Hedge + warehouse = semi-physical","CME: an electronic supermarket","Hong Kong as the hub","2025: Hong Kong becomes a delivery point"];
+const cf=document.getElementById("cframes");
+cf.innerHTML=CFR.map((c,i)=>`<figure><img loading="lazy" src="media/cu_frame_${i+1}.jpg" alt="Style frame: ${esc(c)}"><figcaption>${String(i+1).padStart(2,"0")} · ${esc(c)}</figcaption></figure>`).join("");
+const cstep=d=>cf.scrollBy({left:d*(cf.querySelector("figure").offsetWidth+12),behavior:"smooth"});
+document.getElementById("cprev").addEventListener("click",()=>cstep(-1));document.getElementById("cnext").addEventListener("click",()=>cstep(1));
+const CFACTS=[["LME copper, quarterly averages Q4 2024 to Q3 2026, and Oct 2026 monthly average","World Bank Pink Sheet (Feb, Apr, Oct, Nov 2026)"],["Record: LME 3-month copper $14,875/t intraday, 10 Sep 2026, on US tariff prospects","Fastmarkets, Oct 2026"],["18 Nov 2026 close $12,471/t, lowest since April; fall amid doubts over AI demand","ICA Australia weekly brief; The Edge / Bloomberg, 18 Nov 2026"],["LME founded 1877; at 56 Leadenhall Street 1994–2016, now 10 Finsbury Square","Fastmarkets; Hedgeweek, Feb 2016"],["Less than 1% of LME contracts end in physical delivery","LME FAQ"],["CME: very few positions result in delivery, typically 2% or less","CME Group education"],["CME Group headquarters, 20 South Wacker Drive, Chicago","CME Group global offices"],["HKEX completed its acquisition of the LME on 6 Dec 2012","HKEX news release, 6 Dec 2012"],["Mainland China is the world's biggest metals consumer","Reuters via Mining.com, Jan 2025"],["Stock Connect: Shanghai 2014, Shenzhen 2016","HKEX Connect Hub"],["Hong Kong–Dubai working group, Sep 2026","HKEX news release, 10 Sep 2026"],["Hong Kong approved as LME delivery point (20 Jan 2025); first four warehouses","LME notice 25/019; LME press release, Apr 2025"]];
+document.getElementById("cfactrows").innerHTML=CFACTS.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
+}
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("close",()=>{scr.innerHTML=""});
 }
@@ -460,6 +523,8 @@ dlg.addEventListener("close",()=>{scr.innerHTML=""});
 
 <script>
 (()=>{const v=document.getElementById('algoVid');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v)})();
+(()=>{const v=document.getElementById('ckVid');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v)})();
 </script>
 </body>

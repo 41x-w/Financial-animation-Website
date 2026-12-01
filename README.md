@@ -4,7 +4,7 @@ Creative and motion graphics portfolio: bilingual financial explainer films, vis
 
 ## Structure
 - `index.html` — the whole site (one file, no build step).
-- `media/` — self-hosted films (T+1 settlement, 16:9 and 9:16), poster and style frames.
+- `media/` — self-hosted films (T+1 settlement; copper / LME vs CME, `cu_*`; chart template loop, `chartkit_*`), posters and style frames.
 - Older channel films stream from Google Drive (entries in `F` with an `id`).
 
 ## Add a film
