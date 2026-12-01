@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Animation</title>
+<meta name="description" content="Financial animation portfolio — trading and market-structure explainer videos built with code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/*
+VOICE: a trading terminal showing a motion designer's reel — confident, quiet, precise.
+IDEA: the home screen behaves like a market heatmap; each tile is one film, hover squeezes the rest.
+PICTURE: the squeeze grid itself, each tile carrying a small live-drawn chart motif of its topic.
+COLOUR and TYPE: the channel's own terminal black, signal green, one gold highlight; JetBrains Mono + Noto Sans TC.
+LAYOUT: one-screen grid under a slim bar; about and process below; tap opens a player sheet.
+*/
+:root{--bg:#040705;--panel:#0a120c;--ink:#eafff0;--soft:rgba(234,255,240,.62);--g:#39ff6a;--gd:#1e9e44;--gold:#ffd24d;--red:#ff4d5e;--line:rgba(57,255,106,.16)}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","JetBrains Mono",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:30px 30px}
+.mono{font-family:"JetBrains Mono",monospace}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);background:rgba(4,7,5,.88);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand b{font:700 20px/1 "JetBrains Mono",monospace;color:var(--g);letter-spacing:.02em}
+.brand span{color:var(--soft);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:600 14px/1 "Noto Sans TC",sans-serif;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 14px;height:36px;cursor:pointer}
+.chips button[aria-pressed=true]{color:#041006;background:var(--g);border-color:var(--g)}
+.chips button:focus-visible,.tile:focus-visible,.close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* squeeze grid */
+.grid{height:calc(100svh - 66px);min-height:560px;display:flex;flex-direction:column;gap:6px;padding:6px}
+.row{display:flex;gap:6px;flex:1 1 0;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
+.row:has(.tile:hover),.row:has(.tile:focus-visible){flex-grow:2.2}
+.tile{position:relative;flex:var(--w) 1 0;border:1px solid var(--line);background:var(--panel);overflow:hidden;cursor:pointer;color:inherit;text-align:left;padding:0;
+transition:flex-grow .45s cubic-bezier(.2,.8,.2,1),border-color .2s,opacity .3s;font:inherit}
+.row .tile:hover,.row .tile:focus-visible{flex-grow:calc(var(--w) * 3.2);border-color:var(--g)}
+.tile.dim{opacity:.18;pointer-events:none}
+.tile svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .meta{position:absolute;left:12px;right:12px;bottom:10px;z-index:1}
+.tile .tag{font:700 11px/1 "JetBrains Mono",monospace;color:var(--c);display:block;margin-bottom:6px}
+.tile h3{margin:0;font-size:clamp(14px,1.35vw,20px);line-height:1.15;font-weight:700;text-wrap:balance}
+.tile p{margin:4px 0 0;font:12px/1.3 "JetBrains Mono",monospace;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .dur{position:absolute;top:10px;right:10px;font:700 11px/1 "JetBrains Mono",monospace;color:var(--soft);z-index:1}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(4,7,5,.92));pointer-events:none}
+/* sections */
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px);border-top:1px solid var(--line);background:rgba(4,7,5,.82)}
+.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,3.4vw,44px);line-height:1.08;margin:0 0 16px;text-wrap:balance}
+.lead{max-width:66ch;color:var(--soft);margin:0 0 28px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cols div{border:1px solid var(--line);background:var(--panel);padding:18px}
+.cols b{display:block;color:var(--g);font:700 14px/1.3 "JetBrains Mono",monospace;margin-bottom:6px}
+.cols span{color:var(--soft);font-size:15px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;padding:0;margin:0;list-style:none}
+.list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li em{font-style:normal;color:var(--gold);font:700 13px/1.6 "JetBrains Mono",monospace;flex:none;width:3.2em}
+footer{padding:24px max(5vw,16px);color:var(--soft);font-size:13px;border-top:1px solid var(--line);background:var(--bg)}
+/* player */
+dialog{border:1px solid var(--gd);background:var(--panel);color:var(--ink);padding:0;width:min(94vw,1100px);max-height:94svh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+.pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.pl.v{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.screen{background:#000;aspect-ratio:16/9;position:relative}
+.pl.v .screen{aspect-ratio:9/16;max-height:86svh}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.info{padding:24px;position:relative}
+.info h3{font-size:26px;line-height:1.1;margin:8px 0 10px}
+.info p{color:var(--soft);margin:0 0 16px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 20px;font-size:14px}
+.info dt{color:var(--gd);font-family:"JetBrains Mono",monospace}
+.info a{color:var(--g)}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+@media(max-width:760px){
+ header{padding:10px 14px;gap:10px}.brand span{display:none}
+ .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.chips button{flex:none;height:34px}
+ .tile .dur{display:none}
+ .grid{height:auto;min-height:0}
+ .row{height:21svh;flex:none}
+ .row:has(.tile:hover){flex-grow:0}
+ .row .tile:hover{flex-grow:var(--w)}
+ .tile h3{font-size:13px}.tile p{display:none}.tile .meta{left:8px;right:8px;bottom:8px}
+ .cols{grid-template-columns:repeat(2,minmax(0,1fr))}.list{grid-template-columns:minmax(0,1fr)}
+ .pl,.pl.v{grid-template-columns:minmax(0,1fr)}.pl.v .screen{max-height:70svh;aspect-ratio:9/16;width:min(100%,40svh);margin:0 auto}
+}
+@media(prefers-reduced-motion:reduce){.row,.tile{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>ALPHA TRADE</b><span>Financial Animation · 財經動畫作品集</span></div>
+  <nav class="chips" id="chips" aria-label="分類"></nav>
+</header>
+
+<main>
+  <section class="grid" id="grid" aria-label="作品"></section>
+
+  <section class="band" id="about">
+    <div class="wrap">
+      <h2>用程式造嘅財經動畫</h2>
+      <p class="lead">每條片由腳本、數據到畫面都係用程式生成：K 線、盤口、成交量同走勢結構逐格計算出嚟，所以數字準確、可以重用，改一個參數就可以重新出片。內容集中講短線交易嘅市場結構、盤口行為同風險概念，用中英雙語字幕，適合社交平台同教育用途。</p>
+      <div class="cols">
+        <div><b>Remotion · React</b><span>每條片一個 TypeScript 組件，場景、字幕同時間軸用數據驅動。</span></div>
+        <div><b>Python · ffmpeg</b><span>圖表動畫、音效合成同多版本輸出（有字幕 / 冇字幕 / 16:9 / 9:16）。</span></div>
+        <div><b>動態設計規範</b><span>統一配色、8px 間距、出場不重複、每幕留呼吸位、每畫面一個重點。</span></div>
+        <div><b>雙語字幕</b><span>英文旁白配繁中字幕，另出中英、英文、中文三份 .srt。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="index">
+    <div class="wrap">
+      <h2>片目</h2>
+      <ul class="list" id="list"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="mono">© Alpha Trade · 片中數據只作示範，只供教育用途，不構成任何投資建議。</footer>
+
+<dialog id="dlg" aria-label="播放影片">
+  <div class="pl" id="pl">
+    <div class="screen" id="screen"></div>
+    <div class="info">
+      <button class="close" id="close" aria-label="關閉">×</button>
+      <span class="tag mono" id="dTag"></span>
+      <h3 id="dTitle"></h3>
+      <p id="dDesc"></p>
+      <dl id="dMeta"></dl>
+      <a id="dLink" target="_blank" rel="noopener">喺 Google Drive 開啟 ↗</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const CATS={all:"全部",dom:"盤口",structure:"走勢結構",concept:"交易概念",channel:"頻道"};
+const COL={dom:"#39ff6a",structure:"#ffd24d",concept:"#7fd8ff",channel:"#ff8fb1"};
+// id = Google Drive file id. Edit this list to add or remove films.
+const V=[
+ {id:"13Iwr9OO1_G1McX_5wq2BvC1QoQrZKG4r",t:"Alpha Trade 頻道開場",en:"Channel intro",c:"channel",f:"16:9",d:"60s",m:"physics",s:"由物理、演算法、心理到交易：頻道教學框架嘅一分鐘開場。"},
+ {id:"1pdXIuTkhE-1cHsplowvUAdfT_4Ifxndy",t:"EP01 試盤",en:"Testing the book",c:"dom",f:"9:16",d:"EP01",m:"dom",s:"大戶點樣用細單試探盤口，睇對手盤嘅反應。"},
+ {id:"1rkhZQuR2SUJUGluI0bLfDsJBh2vykJd6",t:"EP02 試盤線",en:"Probe lines",c:"dom",f:"9:16",d:"EP02",m:"candle",s:"試盤喺 K 線上留低嘅痕跡，同點樣分辨。"},
+ {id:"1KQ5eMQhPxFulbrcgFJ5rMAz9HRwBq4AU",t:"EP04 盤口 DOM",en:"Depth of market",c:"dom",f:"9:16",d:"EP04",m:"dom",s:"模擬真實交易 DOM：價位、掛單同成交點樣互動。"},
+ {id:"1D3XjwXgyrC7ywttgvhry5rNmMibIFDqy",t:"GEX 伽馬曝險",en:"Gamma exposure",c:"concept",f:"9:16",d:"Short",m:"bars",s:"期權莊家對沖點樣放大或者壓低指數波幅。"},
+ {id:"1ybUMLUkV_2azdZJhWX_djyBIc-YMVgrQ",t:"累積・操控・派發",en:"Three-phase move",c:"structure",f:"9:16",d:"Short",m:"amd",s:"一段走勢嘅三個階段：橫行累積、假突破、真正方向。"},
+ {id:"15S3zo6cWjjZhX0GdhjoKbWBCvt8KUl4C",t:"跨市場背離",en:"Cross-market divergence",c:"structure",f:"9:16",d:"Short",m:"div",s:"NQ 同 ES 一個創新高、一個唔創，代表咩。"},
+ {id:"1_1_dHFLtWe00Ri_jIE_QncKynQzDGvCU",t:"背離三問",en:"Divergence · 3 questions",c:"structure",f:"9:16",d:"Short",m:"div",s:"三條最常見問題，片尾一次過解答。"},
+ {id:"1iIjepXUtjXOyPQAZeUGtRyiFhK8KddOe",t:"時間框架",en:"Timeframes",c:"concept",f:"9:16",d:"Short",m:"tf",s:"大週期定方向、細週期搵入場位。"},
+ {id:"1lkSYslJTAljQXAMyqMAM08Nlk1HV_5Xd",t:"時間框架矛盾",en:"When timeframes disagree",c:"concept",f:"9:16",d:"Short",m:"tf",s:"大細週期講相反嘢嗰陣點處理。"},
+ {id:"1W0EiXrXeV2gzNYfrluARYDPr0LNpC8K0",t:"POC 成交密集區",en:"Point of control",c:"concept",f:"9:16",d:"Short",m:"profile",s:"成交量分佈入面最多成交嘅價位，點解價格成日返嚟。"},
+ {id:"14T1isNqY35-hRKBFDDdySYtJ0uW5wxwe",t:"複利示範",en:"Compounding",c:"concept",f:"9:16",d:"Short",m:"curve",s:"每日一點點回報，長期之後嘅差距。"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+// deterministic pseudo-random so the layout is stable
+let seed=7;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
+const motif=(m,col,k)=>{
+ const r=()=>rnd();let o="";
+ if(m==="dom"){for(let i=0;i<12;i++){const w=10+r()*70,y=8+i*6.6;o+=`<rect x="${i<6?100-w:0}" y="${y}" width="${w}" height="4.6" fill="${i<6?"#ff4d5e":col}" opacity=".5"/>`}}
+ else if(m==="bars"){for(let i=0;i<16;i++){const h=8+r()*55,up=i%5!==2;o+=`<rect x="${4+i*6}" y="${up?60-h:60}" width="4" height="${h*.7}" fill="${up?col:"#ff4d5e"}" opacity=".55"/>`}}
+ else if(m==="profile"){for(let i=0;i<14;i++){const w=8+Math.exp(-((i-7)**2)/10)*70+r()*8;o+=`<rect x="0" y="${6+i*6.5}" width="${w}" height="5" fill="${i===7?"#ffd24d":col}" opacity=".5"/>`}}
+ else if(m==="curve"){let d="M0 95";for(let x=0;x<=100;x+=4)d+=` L${x} ${95-Math.pow(1.042,x)+1}`;o=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".8" vector-effect="non-scaling-stroke"/>`}
+ else{ // candle-ish paths
+  let y=55,d="";const n=m==="physics"?24:18;
+  for(let i=0;i<n;i++){const x=4+i*(92/n);let dy=(r()-.5)*14;
+   if(m==="amd")dy=i<6?(r()-.5)*5:i<9?9:-(4+r()*5);
+   if(m==="div")dy=-(r()*6-1.6);
+   if(m==="tf")dy=Math.sin(i/2.2)*7;
+   const ny=Math.max(8,Math.min(88,y+dy)),up=ny<y;
+   o+=`<line x1="${x+1.5}" x2="${x+1.5}" y1="${Math.min(y,ny)-3}" y2="${Math.max(y,ny)+3}" stroke="${up?col:"#ff4d5e"}" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".6"/><rect x="${x}" y="${Math.min(y,ny)}" width="3" height="${Math.max(1,Math.abs(ny-y))}" fill="${up?col:"#ff4d5e"}" opacity=".6"/>`;y=ny}
+  if(m==="div")o+=`<path d="M10 70 L90 40" stroke="#ffd24d" stroke-dasharray="2 2" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+ }
+ return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`;
+};
+const grid=document.getElementById("grid"),chips=document.getElementById("chips");
+let cur="all";
+const perRow=()=>matchMedia("(max-width:760px)").matches?3:4;
+const tileHTML=(v,i)=>{const col=COL[v.c];seed=i*37+11;const w=(0.75+rnd()*0.9).toFixed(2);
+ return `<button class="tile" data-i="${i}" data-c="${v.c}" style="--w:${w};--c:${col}" aria-label="${esc(v.t)}">${motif(v.m,col,i)}<span class="dur">${esc(v.f)}</span><span class="meta"><span class="tag">${esc(CATS[v.c])}</span><h3>${esc(v.t)}</h3><p>${esc(v.en)}</p></span></button>`};
+const render=()=>{const n=perRow();let h="";for(let i=0;i<V.length;i+=n)h+=`<div class="row">${V.slice(i,i+n).map((v,j)=>tileHTML(v,i+j)).join("")}</div>`;grid.innerHTML=h;applyFilter()};
+const applyFilter=()=>{grid.querySelectorAll(".tile").forEach(t=>t.classList.toggle("dim",cur!=="all"&&t.dataset.c!==cur))};
+chips.innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k==="all"}">${v}</button>`).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;chips.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));applyFilter()});
+document.getElementById("list").innerHTML=V.map((v,i)=>`<li><em>${String(i+1).padStart(2,"0")}</em><span><a href="#" data-i="${i}" style="color:inherit">${esc(v.t)}</a> · <span style="color:var(--soft)">${esc(v.en)}</span></span></li>`).join("");
+const dlg=document.getElementById("dlg"),screen=document.getElementById("screen");
+const open=i=>{const v=V[i];
+ document.getElementById("pl").classList.toggle("v",v.f==="9:16");
+ screen.innerHTML=`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(v.id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`;
+ const tg=document.getElementById("dTag");tg.textContent=CATS[v.c];tg.style.color=COL[v.c];
+ document.getElementById("dTitle").textContent=v.t;
+ document.getElementById("dDesc").textContent=v.s;
+ document.getElementById("dMeta").innerHTML=`<dt>EN</dt><dd>${esc(v.en)}</dd><dt>畫幅</dt><dd>${esc(v.f)}</dd><dt>工具</dt><dd>Remotion · React · ffmpeg</dd>`;
+ document.getElementById("dLink").href=`https://drive.google.com/file/d/${encodeURIComponent(v.id)}/view`;
+ dlg.showModal()};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(!t)return;e.preventDefault();open(+t.dataset.i)});
+const shut=()=>{dlg.close()};
+document.getElementById("close").addEventListener("click",shut);
+dlg.addEventListener("close",()=>{screen.innerHTML=""});
+dlg.addEventListener("click",e=>{if(e.target===dlg)shut()});
+let last=perRow();addEventListener("resize",()=>{const n=perRow();if(n!==last){last=n;render()}});
+render();
+}
+</script>
+</body>
+</html>
