@@ -85,7 +85,6 @@ table.mt{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14.5px}
     <div>
       <small id="fnum" style="color:var(--dim)"></small>
       <h2 id="ftitle"></h2>
-      <span class="kind" id="fkind"></span>
       <p id="fdesc"></p>
       <p id="fmet"></p>
       <div class="fnav">
@@ -244,12 +243,11 @@ return S};
 /* ---------- rendering ---------- */
 const fcv=document.getElementById('fcv'),$=id=>document.getElementById(id);
 const fit=cv=>{const d=Math.min(2.5,devicePixelRatio||1),r=cv.getBoundingClientRect();cv._w=r.width;cv._h=r.height;cv._d=d;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));cv._ctx=cv.getContext('2d')};
-const KIND=['監督式 · 回歸','監督式 · 分類','監督式 · 實例學習','監督式 · 分類','監督式 · 集成（投票）','監督式 · 集成（提升）','監督式 · 邊界最大化','非監督式 · 分群','監督式 · 深度學習'];
 const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));ro.observe(fcv);
 let S=[],cvs=[],t0=performance.now(),fi=-1,ft0=0,auto=true,lastBtn=null;
 const paint=(cv,i,p)=>{if(!cv._ctx||!cv._w)return;const c=cv._ctx,w=cv._w,h=cv._h,m=M(w,h);c.setTransform(cv._d,0,0,cv._d,0,0);bgGrid(c,w,h,m);
   try{S[i].draw(c,w,h,p,m)}catch(e){console.error(e)}const f=seg(p,.95,1);if(f>0){c.globalAlpha=f;c.fillStyle=BG;c.fillRect(0,0,w,h);c.globalAlpha=1}};
-const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;$('fkind').textContent=KIND[i];document.querySelectorAll('.chip').forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i)});$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met};
+const show=i=>{fi=i;ft0=performance.now();const s=S[i];$('fnum').textContent=`${String(i+1).padStart(2,'0')} / 09 · ${s.ml}`;document.querySelectorAll('.chip').forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i)});$('ftitle').textContent=s.name;$('fdesc').textContent=s.desc;$('fmet').textContent=s.met};
 const loop=now=>{const p=reduce?.9:((now-t0)/1000/P)%1;cvs.forEach(cv=>paint(cv,cv._i,p));
   if(fi>=0){const fp=reduce?.9:((now-ft0)/1000/P)%1;paint(fcv,fi,fp);if(auto&&!reduce&&(now-ft0)/1000>=P)show((fi+1)%S.length)}
   requestAnimationFrame(loop)};
