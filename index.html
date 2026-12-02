@@ -168,7 +168,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <nav class="top">
   <b>Alex Wong</b>
   <div class="links">
-    <a href="#work">Work</a><a href="#copper">Copper</a><a href="#charts">Charts</a><a href="#lab">Algorithms</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
+    <a href="#work">Work</a><a href="#copper">Copper</a><a href="#charts">Charts</a><a href="#heatmap">Heatmap</a><a href="#lab">Algorithms</a><a href="#system">Visual system</a><a href="#process">Process</a><a href="#channels">Channels</a><a href="#about">About</a>
   </div>
 </nav>
 
@@ -273,6 +273,24 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
         <li>A shaded band marks a period of interest, such as the 2026 tariff scare.</li>
         <li>One chart morphs into another (copper into aluminium) while the axis re-scales.</li>
         <li>Data: World Bank Pink Sheet, LME quarterly averages.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="heatmap">
+  <div class="wrap lab">
+    <div style="display:flex;justify-content:center"><div class="vwrap" style="width:100%;max-width:400px;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#07090d"><video controls playsinline preload="metadata" poster="media/nq_poster.jpg" src="media/nq_heatmap_9x16.mp4" style="width:100%;height:100%;display:block;object-fit:cover" aria-label="NQ sector heatmap film, 9:16"></video></div></div>
+    <div>
+      <p class="kick">Market visualisation · 9:16</p>
+      <h2>Nasdaq-100 sector heatmap in 3D</h2>
+      <p class="zh" style="margin:0 0 14px;font-weight:700">NQ 板塊熱力圖</p>
+      <p class="lead" style="margin-bottom:18px">A 23-second vertical film that turns the familiar flat heatmap into a relief map. A light sweeps across each sector in turn; its companies rise as it passes, and neighbouring companies lift slightly, so the eye follows where money is moving.</p>
+      <ul class="rules" style="margin-bottom:24px">
+        <li>Tile size is each company's index weight, from Nasdaq's official NDX weights as of 2 Nov 2026 (101 constituents).</li>
+        <li>Colour follows Hong Kong convention: red for gains, green for losses; the deeper the colour, the bigger the move.</li>
+        <li>Rendered frame by frame from code at 1080×1920, with synthesised sound design on every sweep.</li>
+        <li>Sector grouping and daily moves are illustrative, stated on screen; not market data or advice.</li>
       </ul>
     </div>
   </div>
