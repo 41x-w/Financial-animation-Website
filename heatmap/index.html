@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nasdaq-100 板塊熱力圖 · Alex Wong</title>
+<style>
+:root{--bg:#07090d;--ink:#e8edf2;--dim:#8b95a5;--line:#1c2430;--up:#ff2e4a;--dn:#13c46c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans HK","Noto Sans CJK HK","PingFang HK",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 48px}
+.brand{font-size:14px;color:var(--dim);margin:0 0 24px}.brand a{color:var(--dim)}
+.kick{font-size:13px;letter-spacing:.18em;font-weight:800;color:var(--dim);margin:0 0 8px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:0 0 8px}
+.en{color:var(--dim);font-weight:700;margin:0 0 16px;font-size:clamp(15px,2.4vw,18px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--dim);margin:0 0 8px}
+.meta b{color:var(--ink);font-weight:700}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.badge.live{color:var(--dn);border-color:#13c46c55}.badge.demo{color:#f5b84a;border-color:#f5b84a55}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start;margin-top:20px}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.map{position:relative;width:100%;aspect-ratio:1000/1000;touch-action:manipulation}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.hint{font-size:14px;color:var(--dim);margin:8px 0 0;text-align:center}
+.panel h2{font-size:clamp(26px,4vw,38px);margin:4px 0 4px}
+.panel .chg{font-size:clamp(34px,6vw,54px);font-weight:900;font-variant-numeric:tabular-nums;margin:0 0 8px}
+.panel .sub{color:var(--dim);font-size:15px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child,td:nth-child(2){text-align:right}td:nth-child(2){color:var(--dim)}
+.legend{margin:24px 0 0}.bar{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--dn),#2c323c,var(--up))}
+.lg{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px}
+.note{color:#5e6878;font-size:13px;line-height:1.6;margin:28px 0 0}
+</style></head>
+<body><div class="wrap">
+<p class="brand"><a href="../">← Alex Wong · Portfolio</a></p>
+<p class="kick">MARKET VISUALISATION</p>
+<h1>Nasdaq-100 板塊熱力圖</h1>
+<p class="en">Nasdaq-100 Sector Heatmap in 3D</p>
+<div class="meta" id="meta"></div>
+<div class="stage">
+  <div><div class="map" id="map"><canvas id="cv" role="img" aria-label="Nasdaq-100 立體板塊熱力圖"></canvas></div>
+  <p class="hint">撳任何板塊，板塊會凸起；再撳一次放返落去。</p></div>
+  <div class="panel" id="panel"></div>
+</div>
+<div class="legend"><div class="bar"></div><div class="lg"><span style="color:var(--dn)">跌 −3%</span><span style="color:var(--dim)">0</span><span style="color:var(--up)">升 +3%</span></div></div>
+<p class="note" id="note"></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,eo=t=>1-Math.pow(1-t,3);
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const UP=hex('#ff2e4a'),DN=hex('#13c46c'),NE=hex('#2c323c'),NA=hex('#3a3f48');
+const col=chg=>{if(chg==null)return NA;const t=clamp(Math.abs(chg)/2.8),c=chg>=0?UP:DN;return NE.map((n,i)=>mix(n,c[i],Math.pow(t,.8)))};
+const rgb=(c,m=1,a=1)=>`rgba(${c.map(v=>Math.round(clamp(v*m,0,255))).join(',')},${a})`;
+const FONT='"Noto Sans HK","Noto Sans CJK HK","PingFang HK",sans-serif';
+const fmt=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
+const fmt1=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function squarify(items,x,y,w,h){const out=[];let rest=items.slice(),R={x,y,w,h};
+ const tot=rest.reduce((a,b)=>a+b.w,0),scale=w*h/tot;rest=rest.map(o=>({o,a:o.w*scale}));
+ const worst=(row,side)=>{const s=row.reduce((a,b)=>a+b.a,0),mx=Math.max(...row.map(r=>r.a)),mn=Math.min(...row.map(r=>r.a));return Math.max(side*side*mx/(s*s),s*s/(side*side*mn))};
+ while(rest.length){const side=Math.min(R.w,R.h);let row=[rest[0]],i=1;
+  while(i<rest.length&&worst(row.concat(rest[i]),side)<=worst(row,side)){row.push(rest[i]);i++}
+  rest=rest.slice(i);const s=row.reduce((a,b)=>a+b.a,0);
+  if(R.w>=R.h){const cw=s/R.h;let cy=R.y;row.forEach(r=>{const hh=r.a/cw;out.push({o:r.o,x:R.x,y:cy,w:cw,h:hh});cy+=hh});R={x:R.x+cw,y:R.y,w:R.w-cw,h:R.h}}
+  else{const rh=s/R.w;let cx=R.x;row.forEach(r=>{const ww=r.a/rh;out.push({o:r.o,x:cx,y:R.y,w:ww,h:rh});cx+=ww});R={x:R.x,y:R.y+rh,w:R.w,h:R.h-rh}}}
+ return out}
+
+let SECT=[],tiles=[],sel=-1,env=[],t0=performance.now(),drawn=[];
+const PW=1000,PD=1420,SG=7,TG=3.2,VW=1000,VH=1000;
+/* camera in a fixed 1000×1000 view, scaled to the canvas */
+const CAM={a:.62,ca:Math.cos(.62),sa:Math.sin(.62),D0:2350,f:1800,cx:500,cy:465};
+const P=(x,y,z)=>{const sy=y*CAM.ca+z*CAM.sa,dep=CAM.D0+y*CAM.sa-z*CAM.ca;return[CAM.cx+CAM.f*x/dep,CAM.cy-CAM.f*sy/dep,dep]};
+
+function setup(D){
+ SECT=D.sectors.map(s=>{const items=s.items.filter(i=>i.w>0).sort((a,b)=>b.w-a.w);const w=items.reduce((a,b)=>a+b.w,0);
+  const known=items.filter(i=>i.chg!=null),kw=known.reduce((a,b)=>a+b.w,0);
+  return{zh:s.zh,en:s.en,items,w,chg:kw?known.reduce((a,b)=>a+b.w*b.chg,0)/kw:null}}).sort((a,b)=>b.w-a.w);
+ env=SECT.map(()=>0);
+ squarify(SECT,-PW/2,-PD/2,PW,PD).forEach((sr,si)=>{const s=sr.o;s.rect={x:sr.x+SG,y:sr.y+SG,w:sr.w-2*SG,h:sr.h-2*SG};s.i=si;
+  squarify(s.items,s.rect.x,s.rect.y,s.rect.w,s.rect.h).forEach(tr=>{const it=tr.o;
+   tiles.push({k:it.k,w:it.w,chg:it.chg,s,x:tr.x+TG,y:tr.y+TG,ww:tr.w-2*TG,dd:tr.h-2*TG,cx:tr.x+tr.w/2,cy:tr.y+tr.h/2})})});
+ tiles.forEach(T=>T.dep=P(T.cx,T.cy,0)[2]);tiles.sort((a,b)=>b.dep-a.dep);
+ const live=D.status==='live';
+ $('meta').innerHTML=(live?`<span class="badge live">每日更新</span><span>升跌：<b>${D.asof}</b> 收市</span><span>來源：${D.source}</span>`
+  :`<span class="badge demo">示意數據</span><span>美股下次收市後自動換成真實升跌</span>`)+`<span>權重：Nasdaq NDX 官方（${D.weights_asof}）</span>`;
+ $('note').textContent=`方格面積 = Nasdaq-100 指數權重，來自 ${D.weights_source}，截至 ${D.weights_asof}；GOOGL 及 GOOG 合併為一格。`+
+  (live?`升跌幅為 ${D.asof} 收市價對比前一交易日，每個交易日美股收市後自動更新${D.missing&&D.missing.length?`；未能取得：${D.missing.join('、')}（灰色顯示）`:''}。`:'目前顯示的升跌幅為示意，並非實際市況。')+
+  '板塊分類由作者整理。只供教育及作品展示用途，不構成任何投資建議。';
+ panel();
+}
+function panel(){
+ if(sel<0){const ranked=SECT.filter(s=>s.chg!=null).slice().sort((a,b)=>b.chg-a.chg);
+  $('panel').innerHTML=`<p class="kick">板塊表現</p><table>${ranked.map(s=>`<tr><td><b>${s.zh}</b></td><td>${s.w.toFixed(1)}%</td><td style="color:${rgb(col(s.chg),1.25)};font-weight:800">${fmt1(s.chg)}</td></tr>`).join('')}</table>`;return}
+ const s=SECT[sel],top=s.items.slice(0,8);
+ $('panel').innerHTML=`<p class="kick">${s.en.toUpperCase()}</p><h2>${s.zh}</h2><p class="chg" style="color:${rgb(col(s.chg),1.25)}">${fmt1(s.chg)}</p>
+ <p class="sub">佔指數權重 ${s.w.toFixed(1)}% · ${s.items.length} 間公司 · 以權重加權</p>
+ <table>${top.map(i=>`<tr><td><b>${i.k}</b></td><td>${i.w.toFixed(2)}%</td><td style="color:${rgb(col(i.chg),1.25)};font-weight:800">${fmt(i.chg)}</td></tr>`).join('')}</table>`}
+
+const cv=$('cv'),c=cv.getContext('2d');let DPR=1,SC=1;
+function fit(){const r=cv.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);SC=r.width/VW}
+new ResizeObserver(fit).observe($('map'));
+function poly(pts,fill){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill()}
+const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+const inside=(pt,p)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)o=!o}return o};
+function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ SECT.forEach((s,k)=>{const tgt=k===sel?1:0;env[k]+=(tgt-env[k])*(reduce?1:1-Math.exp(-dt*7))});
+ c.setTransform(DPR*SC,0,0,DPR*SC,0,0);c.clearRect(0,0,VW,VH);drawn=[];
+ tiles.forEach(T=>{const d=Math.hypot(T.cx,T.cy),grow=reduce?1:eo(clamp((t-.1-d/1800)/.9));if(grow<=0)return;
+  let h=(10+16*clamp(Math.abs(T.chg||0)/2.8))*grow;
+  SECT.forEach((s,k)=>{const e=env[k];if(e<.002)return;
+   if(T.s===s){h+=150*e}else{const R=s.rect,dx=Math.max(R.x-T.cx,0,T.cx-(R.x+R.w)),dy=Math.max(R.y-T.cy,0,T.cy-(R.y+R.h));h+=42*Math.exp(-Math.pow(Math.hypot(dx,dy)/110,2))*e}});
+  const x0=T.x,x1=T.x+T.ww,y0=T.y,y1=T.y+T.dd;
+  const b=[P(x0,y0,0),P(x1,y0,0),P(x1,y1,0),P(x0,y1,0)],u=[P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h)];
+  const cc=col(T.chg),dim=sel>=0&&T.s!==SECT[sel]?.72:1;
+  [[0,1],[1,2],[2,3],[3,0]].forEach(([i,j],fi)=>{const q=[b[i],b[j],u[j],u[i]];if(area(q)>=0)return;
+   const sh=(fi===0?.5:fi===2?.62:.72)*dim;const gr=c.createLinearGradient(0,Math.min(u[i][1],u[j][1]),0,Math.max(b[i][1],b[j][1]));
+   gr.addColorStop(0,rgb(cc,sh*1.05));gr.addColorStop(1,rgb(cc,sh*.62));poly(q,gr);drawn.push({q,T})});
+  const lit=(1+.18*clamp(h/150))*dim,gt=c.createLinearGradient(u[0][0],u[0][1],u[2][0],u[2][1]);
+  gt.addColorStop(0,rgb(cc,lit*1.14));gt.addColorStop(1,rgb(cc,lit*.9));poly(u,gt);drawn.push({q:u,T});
+  c.strokeStyle=rgb(cc,1.6*dim,.55);c.lineWidth=1.2;c.beginPath();c.moveTo(u[3][0],u[3][1]);c.lineTo(u[0][0],u[0][1]);c.lineTo(u[1][0],u[1][1]);c.stroke();
+  const fs=Math.min(T.ww*.26,T.dd*.3,58);if(fs<11)return;
+  const ax=(u[2][0]-u[3][0])/T.ww,ay=(u[2][1]-u[3][1])/T.ww,bx=(u[0][0]-u[3][0])/T.dd,by=(u[0][1]-u[3][1])/T.dd;
+  c.save();c.transform(ax,ay,bx,by,u[3][0],u[3][1]);const two=T.dd>fs*2.3&&fs>=15,mx=T.ww/2,my=T.dd/2;
+  c.textAlign='center';c.font=`900 ${fs}px ${FONT}`;c.fillStyle=`rgba(255,255,255,${.95*dim})`;c.fillText(T.k,mx,two?my-fs*.08:my+fs*.36);
+  if(two){c.font=`700 ${fs*.62}px ${FONT}`;c.fillStyle=`rgba(255,255,255,${.78*dim})`;c.fillText(fmt1(T.chg),mx,my+fs*.72)}c.restore()});
+ /* floating tag */
+ if(sel>=0&&env[sel]>.05){const s=SECT[sel],R=s.rect,p=P(R.x+R.w/2,R.y+R.h/2,175),sc=col(s.chg),a=clamp(env[sel]*1.6);
+  c.font=`900 40px ${FONT}`;const w1=c.measureText(s.zh).width;c.font=`800 36px ${FONT}`;const w2=c.measureText(fmt1(s.chg)).width;
+  const W2=w1+w2+76,H=72,x=clamp(p[0]-W2/2,10,VW-10-W2),y=clamp(p[1]-H-10,10,VH-H-10);
+  c.globalAlpha=a;rr(x,y,W2,H,36);c.fillStyle='rgba(12,15,21,.9)';c.fill();c.lineWidth=2;c.strokeStyle=rgb(sc,1.1);c.stroke();
+  c.textAlign='left';c.font=`900 40px ${FONT}`;c.fillStyle='#fff';c.fillText(s.zh,x+24,y+50);c.font=`800 36px ${FONT}`;c.fillStyle=rgb(sc,1.25);c.fillText(fmt1(s.chg),x+52+w1,y+50);c.globalAlpha=1}
+ requestAnimationFrame(frame)}
+
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),pt=[(e.clientX-r.left)/SC,(e.clientY-r.top)/SC];
+ for(let i=drawn.length-1;i>=0;i--)if(inside(pt,drawn[i].q)){const k=SECT.indexOf(drawn[i].T.s);sel=sel===k?-1:k;panel();return}
+ sel=-1;panel()});
+
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{setup(D);fit();requestAnimationFrame(frame)})
+ .catch(()=>{$('meta').textContent='數據載入失敗，請重新整理。'});
+</script></body></html>

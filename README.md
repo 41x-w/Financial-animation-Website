@@ -19,3 +19,8 @@ Creative and motion graphics portfolio: bilingual financial explainer films, vis
 
 ## Hosting
 GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
+
+## Live heatmap (`heatmap/`)
+- Tile sizes: `heatmap/constituents.json` (Nasdaq's official NDX weights, as of 2026-11-02). Update it from https://www.nasdaq.com/docs/global-indexes/NDX after each quarterly rebalance (Mar, Jun, Sep, Dec).
+- Daily moves: `.github/workflows/heatmap.yml` runs `scripts/update_heatmap.py` Mon–Fri at 21:20 UTC and commits `heatmap/data.json`. If prices can't be fetched, the last good file stays.
+- Run it by hand: Actions → "Update NQ heatmap data" → Run workflow.
