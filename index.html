@@ -265,7 +265,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
     <div><span class="labimg"><video id="ckVid" src="media/chartkit_loop.mp4" poster="media/chartkit_poster.jpg" muted loop playsinline preload="metadata" aria-label="Chart template demo: copper line draws, a band marks the tariff period, then the line morphs into aluminium" style="aspect-ratio:16/9"></video></span></div>
     <div>
       <p class="kick">Data charts · reusable template</p>
-      <h2>Charts generated from data, never drawn by hand</h2>
+      <h2>Charts that update in sync with the data</h2>
       <p class="lead" style="margin-bottom:18px">A code template for animated trend charts. Change the numbers and it renders a new chart in both 16:9 and 9:16, so a figure on screen can always be traced back to its source.</p>
       <ul class="rules" style="margin-bottom:24px">
         <li>The line draws on while each data point pops in at the moment the line reaches it.</li>
@@ -279,22 +279,19 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 </section>
 
 <section class="band" id="heatmap">
-  <div class="wrap lab">
-    <div style="display:flex;justify-content:center"><div class="vwrap" style="width:100%;max-width:400px;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#07090d"><video controls playsinline preload="metadata" poster="media/nq_poster.jpg" src="media/nq_heatmap_9x16.mp4" style="width:100%;height:100%;display:block;object-fit:cover" aria-label="NQ sector heatmap film, 9:16"></video></div></div>
-    <div>
-      <p class="kick">Market visualisation · 9:16</p>
-      <h2>Nasdaq-100 sector heatmap in 3D</h2>
-      <p class="zh" style="margin:0 0 14px;font-weight:700">NQ 板塊熱力圖</p>
-      <p class="lead" style="margin-bottom:18px">A 23-second vertical film that turns the familiar flat heatmap into a relief map. A light sweeps across each sector in turn; its companies rise as it passes, and neighbouring companies lift slightly, so the eye follows where money is moving.</p>
-      <ul class="rules" style="margin-bottom:24px">
-        <li>Tile size is each company's index weight, from Nasdaq's official NDX weights as of 2 Nov 2026 (101 constituents).</li>
-        <li>Colour follows Hong Kong convention: red for gains, green for losses; the deeper the colour, the bigger the move.</li>
-        <li>Rendered frame by frame from code at 1080×1920, with synthesised sound design on every sweep.</li>
-        <li>Sector grouping and daily moves in the film are illustrative, stated on screen; not market data or advice.</li>
-      </ul>
-      <p class="lead" style="margin-bottom:18px">The interactive version runs on real data: tap a sector and it rises. Prices refresh automatically after every US close.</p>
-      <div class="btns"><a class="btn" href="heatmap/">Open the live heatmap</a></div>
-    </div>
+  <div class="wrap">
+    <p class="kick">Market visualisation · live data</p>
+    <h2>Nasdaq-100 sector heatmap in 3D</h2>
+    <p class="zh" style="margin:0 0 14px;font-weight:700">NQ 板塊熱力圖</p>
+    <p class="lead" style="margin-bottom:24px">Tap a sector and it rises; neighbouring companies lift slightly, so the eye follows where money is moving. Prices refresh automatically after every US close.</p>
+    <iframe id="nqFrame" src="heatmap/?embed" title="Interactive Nasdaq-100 sector heatmap" loading="lazy" style="display:block;width:100%;height:900px;border:0;border-radius:8px;background:#07090d"></iframe>
+    <ul class="rules" style="margin:24px 0">
+      <li>Tile size is each company's index weight, from Nasdaq's official NDX weights as of 2 Nov 2026.</li>
+      <li>Daily moves come from closing prices and update themselves every trading day; the date is shown above the map.</li>
+      <li>Colour follows Hong Kong convention: red for gains, green for losses; the deeper the colour, the bigger the move.</li>
+      <li>The companion 9:16 film is rendered frame by frame from code, with synthesised sound design; its moves are illustrative.</li>
+    </ul>
+    <div class="btns"><button class="btn" data-v="nq">Watch the 23-second film</button><a class="btn ghost" href="heatmap/">Open full screen</a></div>
   </div>
 </section>
 
@@ -460,6 +457,7 @@ dialog::backdrop{background:rgba(5,8,6,.82)}
 <script>
 {
 const F={
+ nq:{src:"media/nq_heatmap_9x16.mp4",t:"Nasdaq-100 sector heatmap in 3D",z:"NQ 板塊熱力圖",f:"9:16",s:"A light sweeps each sector; its companies rise and neighbours lift slightly. Weights from Nasdaq (2 Nov 2026); moves in the film are illustrative."},
  t1:{src:"media/t1_16x9.mp4",srcV:"media/t1_9x16.mp4",t:"Hong Kong's move to T+1 settlement",z:"香港轉用 T+1 交收",f:"16:9",s:"Concept explainer based on HKEX's Consultation Conclusions, October 2026. Not produced by or affiliated with HKEX."},
  intro:{id:"13Iwr9OO1_G1McX_5wq2BvC1QoQrZKG4r",t:"Channel showreel",z:"頻道開場",f:"16:9",s:"A 60-second brand film for a finance channel: physics, algorithms, psychology, then trading."},
  ep1:{id:"1pdXIuTkhE-1cHsplowvUAdfT_4Ifxndy",t:"EP01 · Testing the book",z:"試盤",f:"9:16",s:"How a large player sends small orders to read the other side."},
@@ -546,6 +544,13 @@ dlg.addEventListener("close",()=>{scr.innerHTML=""});
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v)})();
 (()=>{const v=document.getElementById('ckVid');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.25}).observe(v)})();
+</script>
+
+<script>
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const toTop=()=>{if(!location.hash)window.scrollTo(0,0)};
+window.addEventListener('load',toTop);window.addEventListener('pageshow',e=>{if(e.persisted)toTop()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.nqh){const f=document.getElementById('nqFrame');if(f)f.style.height=e.data.nqh+'px'}});
 </script>
 </body>
 </html>
