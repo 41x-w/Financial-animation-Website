@@ -2,10 +2,12 @@
  "status": "live",
  "asof": "2026-12-24",
  "source": "Yahoo Finance (daily close)",
- "updated_utc": "2026-12-24 21:49",
+ "updated_utc": "2026-12-25 21:46",
  "weights_asof": "2026-11-02",
  "weights_source": "Nasdaq Global Indexes, NDX indicative weights",
- "missing": [],
+ "missing": [
+  "FANG"
+ ],
  "sectors": [
   {
    "zh": "半導體",
@@ -557,7 +559,7 @@
     {
      "k": "FANG",
      "w": 0.25,
-     "chg": 1.61
+     "chg": null
     }
    ]
   }
